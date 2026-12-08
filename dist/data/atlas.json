@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "verified": "2026-12-08",
+  "regions": [
+    {
+      "id":"yirgacheffe","name":"耶加雪菲","en":"Yirgacheffe","continent":"非洲","country":"埃塞俄比亚","iso":"231","admin":"南埃塞俄比亚州 · 格德奥区","lat":6.16667,"lon":38.25,"span":42,"point":"耶加雪菲区参考点","tag":"高地农林复合系统",
+      "intro":"从东侧山脊到裂谷低地，格德奥的农户在树冠下种植咖啡与恩塞特。多层栽培让同一座山上的咖啡也有不同的遮荫与管理条件。","introSources":["gedeo","yirg-study"],
+      "facts":{
+        "altitude":["1,900–2,100 m，指一篇论文采用的 Chelba 咖啡批次。",["chelba-study"]],
+        "terrain":["埃塞俄比亚高地东侧陡坡及河谷。格德奥文化景观自高处延伸至低地。",["gedeo"]],
+        "climate":["研究引用迪拉站（1,579 m）年降雨 1,200–1,800 mm，呈双峰分布，并描述研究区年均温为 15–20 °C。各地块需另行核对。",["yirg-study"]],
+        "soil":["UNESCO 记录格德奥文化景观斜坡有冲积河流与肥沃土壤。产区土类和地块分布待考证。",["gedeo"]],
+        "shade":["传统多层农林复合系统中，成熟乔木给咖啡和恩塞特等作物提供遮荫。",["gedeo"]],
+        "plant":["阿拉比卡。Chelba 论文采用的样本标为 Heirloom（地方种统称），具体栽培品种待考证。",["yirg-study","chelba-study"]],
+        "process":["研究区农户可向合作社或私营湿处理站出售鲜果。去皮、去黏液后清洗并干燥。另有研究使用 Chelba 日晒样本。",["yirg-study","chelba-study","process-overview"]],
+        "flavor":["一篇产地综述以活泼果香和丝滑质地描述耶加雪菲。该描述未按品系、处理或烘焙拆分。",["eth-review"]]
+      },
+      "varieties":[],"methods":["washed","natural"],"calendar":[{"stage":"harvest","months":[12,1,2,3],"scope":"论文所述研究区时段","sources":["yirg-study"]}],"geoSources":["yirg-geo"]
+    },
+    {
+      "id":"nyeri","name":"涅里","en":"Nyeri","continent":"非洲","country":"肯尼亚","iso":"404","admin":"涅里县","lat":-0.42013,"lon":36.94759,"span":68,"point":"涅里镇参考点","tag":"肯尼亚山与阿伯德尔之间",
+      "intro":"这份档案从涅里镇出发，穿过肯尼亚山与阿伯德尔之间的高地。涅里中部样本农户栽培多个品种，其中 SL28 在调查中较受青睐。","introSources":["nyeri-study","nyeri-farm"],
+      "facts":{
+        "altitude":["1,600–2,200 m，仅指 Nyeri Hill Farm。",["nyeri-farm"]],
+        "terrain":["位于肯尼亚中部高地。示范视窗横跨阿伯德尔山脉东缘和肯尼亚山方向的低坡。",["nyeri-map"]],
+        "climate":["Nyeri Hill Farm 档案记录温度范围 10–30 °C、年降雨 750–950 mm。县域统计待考证。",["nyeri-farm"]],
+        "soil":["Nyeri Hill Farm 资料记录深厚、排水良好的火山壤土。县域土类分布待考证。",["nyeri-farm"]],
+        "shade":["待考证",[]],
+        "plant":["涅里中部调查与庄园档案记录 SL28、Ruiru 11、Batian 等阿拉比卡品种。SL34 有庄园记录。",["nyeri-study","nyeri-farm"]],
+        "process":["Nyeri Hill Farm 的样本采用全水洗，去皮并发酵脱黏后洗净，再送上晾晒床干燥。其他处理站的时长待考证。",["nyeri-farm"]],
+        "flavor":["Nyeri Hill Farm 档案记录的是水洗批次。本站未将单一庄园的风味外推到县域。",["nyeri-farm"]]
+      },
+      "varieties":["sl28","sl34","ruiru11"],"methods":["washed"],"calendar":[{"stage":"harvest","months":[5,6,7,10,11,12],"scope":"贸易资料的肯尼亚中部参考，有早晚两季","sources":["nyeri-farm"]}],"geoSources":["nyeri-geo"]
+    },
+    {
+      "id":"haraz","name":"哈拉兹","en":"Jabal Haraz","continent":"亚洲","country":"也门","iso":"887","admin":"萨那省西部 · 哈拉兹山地","lat":15.16667,"lon":43.75,"span":41,"point":"UNESCO 暂定名录参考点","tag":"西部高地梯田",
+      "intro":"哈拉兹的村落与梯田沿西部高地的陡坡展开。也门价值链调查记录了山地咖啡的雨养与灌溉两种实践。","introSources":["haraz-unesco","yemen-fao"],
+      "photo":{"file":"haraz.webp","caption":"哈拉兹山地的农业梯田","credit":"Rod Waddington · Wikimedia Commons","source":"haraz-photo","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0/"},
+      "facts":{
+        "altitude":["1,500–2,200 m，指 Al-Emadi 记录的哈拉兹西部山地农场样本。",["haraz-west"]],
+        "terrain":["哈拉兹山地由陡峭山地与梯田构成，村落常据高处。",["haraz-unesco"]],
+        "climate":["FAO 将也门咖啡栽培放在干旱背景中讨论。哈拉兹长期气候站资料待核。",["yemen-fao"]],
+        "soil":["萨那大学研究在哈拉兹报道的咖啡地块样本，土壤含砂量均值为 57–73%。Manakhah 周边同时有火山岩露头记录。",["haraz-soil","haraz-rock"]],
+        "shade":["待考证",[]],
+        "plant":["阿拉比卡。哈拉兹采样研究列有 Udaini、Bura’ai、Dawairi 和 Tufahi 等地方称谓。也门遗传研究指出这些称谓与基因分群未一一对应。",["haraz-soil","yemen-gen"]],
+        "process":["哈拉兹西部贸易档案记录整果铺于混凝土或砖面日晒；2023 年 Almalahi 档案另记录整果控氧发酵后再行干燥。",["haraz-west","haraz-almalahi"]],
+        "flavor":["Project Origin 的 2023 年 Almalahi 低氧日晒批次记录草莓、橙和芙蓉花样香气，质地偏奶油感。烘焙条件待考证。",["haraz-almalahi"]]
+      },
+      "varieties":["udaini"],"methods":["natural","anaerobic"],"calendar":[],"geoSources":["haraz-unesco"]
+    },
+    {
+      "id":"boquete","name":"博克特","en":"Boquete","continent":"北美洲","country":"巴拿马","iso":"591","admin":"奇里基省 · 博克特区","lat":8.77015,"lon":-82.44472,"span":36,"point":"Bajo Boquete 行政区参考点","tag":"巴鲁火山东坡",
+      "intro":"从巴鲁火山东坡到中央山脉，博克特的山地夹着河谷。巴拿马 Geisha 的传播史与这里的庄园记录相交。","introSources":["boq-tourism","gesha","esmeralda"],
+      "photo":{"file":"boquete.webp","caption":"博克特镇与卡尔德拉河","credit":"Ayaita · Wikimedia Commons","source":"boquete-photo","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},
+      "facts":{
+        "altitude":["1,700–1,950 m，SCAP 记录的 Elida Estate 样本范围。",["elida"]],
+        "terrain":["博克特位于巴鲁火山东坡、中央山脉与 Cerro Azul 山体之间。",["boq-tourism"]],
+        "climate":["巴拿马旅游局记录区内有多处微气候。统一气候值与季节分布待考证。",["boq-tourism"]],
+        "soil":["不同山体具有不同土类。各咖啡地块的土壤测量待考证。",["boq-tourism"]],
+        "shade":["SCAP 记载 Elida 的部分土地位于巴鲁火山国家公园内。种植区遮荫比例待考证。",["elida"]],
+        "plant":["SCAP 记录 Jaramillo 的巴拿马 Geisha 栽培。WCR 将巴拿马 Geisha 对应至 CATIE 编号 T2722。",["esmeralda","gesha"]],
+        "process":["Elida 记录水洗与整果日晒批次。水洗会先去皮再去除黏液，日晒在完整果实内干燥。",["elida"]],
+        "flavor":["WCR 在巴拿马 Geisha 的品种档案中记录花香、茉莉与桃样香气。该描述限于品种及其优质样本。",["gesha"]]
+      },
+      "varieties":["gesha"],"methods":["washed","natural"],"calendar":[{"stage":"harvest","months":[1,2,3,4],"scope":"Esmeralda 拍卖标记的采收月份，仅代表其博克特庄园批次","sources":["auction"]}],"geoSources":["boq-geo"]
+    },
+    {
+      "id":"huila","name":"乌伊拉","en":"Huila","continent":"南美洲","country":"哥伦比亚","iso":"170","admin":"乌伊拉省 · 上马格达莱纳河谷","lat":2.5,"lon":-75.75,"span":112,"point":"地形编辑视窗中心，非行政中心","tag":"安第斯南部原产地",
+      "intro":"乌伊拉的原产地规范覆盖南安第斯咖啡种植带。沿上马格达莱纳河谷向南，可进一步查看皮塔利托的局部地形。","introSources":["huila-do","huila-fnc"],
+      "facts":{
+        "altitude":["1,000–2,200 m，Café del Huila 原产地规范的生产范围。",["huila-do","huila-cenicafe"],"同一原产地规范的监管机构资料与产地研究机构资料登记值一致。"],
+        "terrain":["哥伦比亚南安第斯的山地。原产地规范覆盖 Pitalito 等多个市镇。",["huila-do","huila-fnc"]],
+        "climate":["市镇之间的温度、降雨和干湿季差异待考证。",[]],
+        "soil":["产区统一土类待考证。",[]],
+        "shade":["待考证",[]],
+        "plant":["当地咖啡组织列有 Castillo、Colombia、Caturra、Typica、Bourbon 和 Tabí。",["huila-fnc"]],
+        "process":["原产地规范规定手工选择性采收，并用湿法加工及干磨分级。",["huila-do","huila-cenicafe"],"同一原产地规范的监管机构资料与产地研究机构资料记载一致。"],
+        "flavor":["原产地规范描述水洗阿拉比卡感官组合为甜香、果香与焦糖感，酸度与醇厚度中至高。该范围限于受保护的产品规范。",["huila-do","huila-cenicafe"],"同一原产地规范的监管机构资料与产地研究机构资料感官描述一致。"]
+      },
+      "varieties":["castillo","caturra","bourbon","typica"],"methods":["washed"],"calendar":[],"geoSources":["huila-do"]
+    },
+    {
+      "id":"manakhah","parent":"haraz","name":"马纳哈","en":"Manākhah","continent":"亚洲","country":"也门","iso":"887","admin":"萨那省 · 马纳哈区","lat":15.07422,"lon":43.74156,"span":16,"point":"马纳哈镇参考点","tag":"哈拉兹局部视窗",
+      "intro":"越过山脊便是深切谷地。地图以马纳哈镇为中心，查看哈拉兹山地内较小范围的高程起伏。","introSources":["manakhah-geo","haraz-unesco"],
+      "facts":{
+        "altitude":["镇参考点约 2,263 m，周边咖啡种植区间待考证。",["manakhah-geo"]],
+        "terrain":["哈拉兹山地中的山脊与谷坡，地形剖面由实测高程资料采样。",["haraz-unesco","dem"]],
+        "climate":["待考证",[]],"soil":["当地周边有火山岩露头记录。地块土类待考证。",["haraz-rock"]],"shade":["待考证",[]],
+        "plant":["待考证",[]],"process":["待考证",[]],"flavor":["待考证",[]]
+      },
+      "varieties":[],"methods":[],"calendar":[],"geoSources":["manakhah-geo"]
+    },
+    {
+      "id":"pitalito","parent":"huila","name":"皮塔利托","en":"Pitalito","continent":"南美洲","country":"哥伦比亚","iso":"170","admin":"乌伊拉省 · 皮塔利托市镇","lat":1.85371,"lon":-76.05071,"span":25,"point":"皮塔利托城镇参考点","tag":"乌伊拉南部局部视窗",
+      "intro":"皮塔利托是受保护的 Café del Huila 所覆盖的市镇之一。这里用更小的采样窗口查看 Laboyos 谷地与周边山麓。","introSources":["huila-do","pitalito-geo"],
+      "facts":{
+        "altitude":["城镇周边咖啡地块的完整海拔范围待考证。",[]],"terrain":["位于乌伊拉南部 Laboyos 谷地。",["pitalito-geo"]],
+        "climate":["待考证",[]],"soil":["待考证",[]],"shade":["待考证",[]],
+        "plant":["有本地庄园记录 Castillo；地方技术表亦记录 Caturra 和 Colombia。",["pitalito-castillo","huila-supplier"]],
+        "process":["Bello Horizonte 样本为水洗 Castillo。",["pitalito-castillo"]],
+        "flavor":["待考证。原产地规范的风味请见上级乌伊拉档案。",[]]
+      },
+      "varieties":["castillo","caturra"],"methods":["washed"],"calendar":[{"stage":"harvest","months":[9,10,11,12,1],"scope":"供应商技术表所列主季，覆盖皮塔利托及另外三个市镇","sources":["huila-supplier"]}],"geoSources":["pitalito-geo"]
+    }
+  ],
+  "varieties": [
+    {"id":"typica","name":"Typica","type":"传统栽培群","origin":"也门 → 印度 → 爪哇 → 美洲","relation":"Typica 是阿拉比卡传统谱系之一。WCR 记录荷兰人将相关材料从亚洲带入欧洲与美洲的传播史。","sources":["typica"]},
+    {"id":"bourbon","name":"Bourbon","type":"传统栽培群","origin":"也门 → 留尼汪 → 非洲与美洲","relation":"Bourbon 的名称来自旧称波旁岛的留尼汪。Caturra 是该谱系的紧凑型突变。","sources":["bourbon","caturra"]},
+    {"id":"caturra","name":"Caturra","type":"自然突变","origin":"巴西 · Minas Gerais","parents":["bourbon"],"relation":"Bourbon 的自然矮生突变，经过巴西 IAC 选育。紧凑树形允许更密植。","sources":["caturra"]},
+    {"id":"sl28","name":"SL28","type":"地方选育","origin":"坦噶尼喀材料 → 肯尼亚 Scott Laboratories","relation":"从耐旱的坦噶尼喀材料单株选育；WCR 的遗传分析把它归入 Bourbon 相关遗传群。","sources":["sl28"]},
+    {"id":"sl34","name":"SL34","type":"地方选育","origin":"肯尼亚 · Scott Laboratories","relation":"从 Kabete 一株被标为 French Mission 的树选育。WCR 的遗传分析显示与 Typica 群相关。","sources":["sl34"]},
+    {"id":"ruiru11","name":"Ruiru 11","type":"复合育种杂交","origin":"肯尼亚 · 咖啡研究站","relation":"以 Catimor 与多亲本选育材料进行杂交，育种目标包括抗咖啡果病和叶锈病。","sources":["ruiru11"]},
+    {"id":"gesha","name":"Geisha（巴拿马）","type":"野生材料的栽培选系","origin":"埃塞俄比亚 → 坦桑尼亚 → CATIE T2722 → 巴拿马","relation":"巴拿马 Geisha 对应 T2722 后代。Gesha 是常见拼写，使用同名的材料可能来自不同遗传背景。","sources":["gesha"]},
+    {"id":"castillo","name":"Castillo","type":"复合育种品种","origin":"哥伦比亚 · Cenicafé","parents":["caturra"],"relation":"由 Caturra 与 Timor Hybrid 后代中选出的多个家系构成，育种目标包括抗叶锈病。","sources":["castillo"]},
+    {"id":"udaini","name":"Udaini","type":"地方称谓","origin":"也门","relation":"也门农户使用的地方名称之一，研究指出近似名称可能覆盖不同遗传材料。","sources":["yemen-gen"]}
+  ],
+  "methods":[
+    {"id":"washed","name":"水洗","steps":"去皮 → 去黏液 → 清洗 → 干燥","body":"去掉果皮果肉后，黏液可通过发酵或机械方式去除。用水、发酵时长和干燥条件取决于处理站。","sources":["process-overview"]},
+    {"id":"natural","name":"日晒","steps":"筛选整果 → 带果皮干燥 → 脱壳","body":"种子在完整果实中干燥。晾晒厚度、翻动频率、环境湿度与终点含水率都会影响批次。","sources":["process-overview"]},
+    {"id":"honey","name":"蜜处理","steps":"去皮 → 保留部分黏液 → 干燥","body":"与典型水洗相比，黏液随种子进入干燥步骤。具体保留量及不同颜色名称的含义因生产者而异。","sources":["process-overview"]},
+    {"id":"anaerobic","name":"低氧发酵","steps":"密闭或控气发酵 → 后续清洗或干燥","body":"发酵容器的氧气条件是一项工艺变量，可与整果或去皮流程组合。批次需要同时记录底物、时间和温度。","sources":["process-study"]},
+    {"id":"yeast","name":"接种酵母","steps":"添加已知菌株 → 监测发酵 → 清洗或干燥","body":"接种是改变起始微生物群落的手段。结果受菌株、底物和发酵条件影响。","sources":["process-study"]}
+  ],
+  "cases":[
+    {
+      "id":"jaramillo","region":"boquete","title":"同一块土地，不同的咖啡","scope":"同一庄园的两个巴拿马 Geisha 拍卖批次。两者的地块和采收月份也不同，现有资料仅支持并列观察。","sources":["jaramillo-auction","auction"],
+      "samples":[
+        {"label":"Manantial Carnaval","plot":"Jaramillo · Manantial","month":"2 月","method":"washed","variety":"gesha"},
+        {"label":"Buenos Aires San José","plot":"Jaramillo · Buenos Aires","month":"3 月","method":"natural","variety":"gesha"}
+      ]
+    }
+  ],
+  "sources":{
+    "world":["Natural Earth · Admin 0 Countries","Natural Earth","公共领域地理数据",null,"世界","https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/"],
+    "dem":["Mapzen Terrain Tiles","Mapzen / AWS Open Data","公开数字高程模型","2016","全球；本站采样网格","https://www.mapzen.com/blog/terrain-tile-service/"],
+    "gedeo":["Gedeo Cultural Landscape · 45 COM 8B.6","UNESCO 世界遗产委员会","国际组织","2023","格德奥文化景观","https://whc.unesco.org/en/decisions/8387"],
+    "yirg-study":["Effects of quality coffee production on smallholders’ adaptation to climate change","研究论文 · IJCCSM","学术研究","2021","耶加雪菲及迪拉气象站","https://www.emerald.com/ijccsm/article/13/4-5/511/389666/Effects-of-quality-coffee-production-on"],
+    "eth-review":["Ethiopian coffee: Production systems and geographical origin traceability","Journal of Agriculture and Food Research","学术综述","2025","埃塞俄比亚产地","https://doi.org/10.1016/j.jafr.2025.101695"],
+    "chelba-study":["Sensomics and chemometrics approaches of differential brewed and roasted coffee from Ethiopia","Food Chemistry","学术研究","2025","Chelba 日晒咖啡样本","https://www.sciencedirect.com/science/article/pii/S0308814625006582"],
+    "yirg-geo":["Yirgachefe locality","Mapcarta / GeoNames / OpenStreetMap","地理资料",null,"耶加雪菲参考点","https://mapcarta.com/29633308"],
+    "nyeri-geo":["Nyeri","GeoNames","地理资料",null,"涅里镇","https://www.geonames.org/182701/nyeri.html"],
+    "nyeri-study":["Analysis of socioeconomic characteristics on coffee yield gap","World Journal of Advanced Research and Reviews","学术调查","2024","涅里中部子县","https://wjarr.com/sites/default/files/fulltext_pdf/WJARR-2024-2647.pdf"],
+    "nyeri-farm":["Nyeri Hill Farm FW AA","Sucafina","贸易商批次资料",null,"Nyeri Hill Farm 及肯尼亚中部季节参考","https://sucafina.com/na/offerings/nyeri-hill-farm-aa"],
+    "nyeri-map":["Kenya Coffee Growing Regions","Starbucks Global Academy / ASU","行业地图",null,"肯尼亚种植区","https://live-sgacms.ws.asu.edu/sites/default/files/2023-09/Kenya%20Map_Updated.pdf"],
+    "haraz-unesco":["Jabal Haraz · Tentative List","UNESCO 世界遗产中心 / 也门","国际组织","2002","哈拉兹山地","https://whc.unesco.org/en/tentativelists/1722/"],
+    "haraz-photo":["Haraz Mountains, Yemen","Rod Waddington / Wikimedia Commons","实地照片","2014","哈拉兹山地","https://commons.wikimedia.org/wiki/File:Haraz_Mountains,_Yemen_(12633745063).jpg"],
+    "haraz-rock":["Petrographic and trace-element data on rocks from the Yemen Arab Republic","U.S. Geological Survey","官方地质资料","1980","马纳哈等岩石采样点","https://pubs.usgs.gov/of/1980/0132/report.pdf"],
+    "haraz-soil":["Soil Characters of the Four Main Coffea arabica L. Cultivars in Yemen","Ibrahim 等 · Sana’a University Journal of Applied Sciences and Technology","学术研究","2024","哈拉兹、Hufash 与 Qafr 的采样地块","https://journals.su.edu.ye/index.php/jast/article/download/1065/491"],
+    "haraz-west":["Coffee types · Western Haraaz","Al-Emadi For Trading & Export","贸易商样本资料",null,"哈拉兹西部样本农场","https://www.emdcoffee.com/doc/coffeetypes.pdf#page=4"],
+    "haraz-almalahi":["Almalahi Farm · Yemen 2023","Project Origin","贸易商批次资料","2023","Almalahi 农场 Diwani Quality 批次","https://projectorigin.coffee/wp-content/uploads/2024/03/YEM_AlmalahiFarm_2023.pdf"],
+    "yemen-fao":["Coffee Value Chain in Yemen","FAO / IFC","国际组织报告",null,"也门价值链总体","https://yemen.un.org/en/290202-fao-yemen-assessment-report-coffee-value-chain-yemen-export-potential-and-investment"],
+    "yemen-gen":["Unveiling a unique genetic diversity of cultivated Coffea arabica L. in Yemen","Montagnon 等 · Genetic Resources and Crop Evolution","学术研究","2021","也门采样点及国际对照","https://doi.org/10.1007/s10722-021-01139-y"],
+    "manakhah-geo":["Manākhah","GeoNames","地理资料",null,"马纳哈镇","https://www.geonames.org/73091/manakhah.html"],
+    "boq-geo":["Corregimiento Bajo Boquete","GeoNames","地理资料",null,"Bajo Boquete 行政区参考点","https://www.geonames.org/3714512"],
+    "boq-tourism":["District of Boquete · The Best Coffee","巴拿马旅游局","官方地理及产业介绍",null,"博克特","https://www.atp.gob.pa/wp-content/uploads/2025/03/7-El-Mejor-Cafe_ingles.pdf"],
+    "boquete-photo":["VistaBoquete","Ayaita / Wikimedia Commons","实地照片","2012","博克特镇和卡尔德拉河","https://commons.wikimedia.org/wiki/File:VistaBoquete.jpg"],
+    "elida":["Lamastus Family Estates","Specialty Coffee Association of Panama","产地组织 · 庄园介绍",null,"Elida Estate 等","https://scap-panama.com/lamastus-coffees/"],
+    "esmeralda":["Hacienda La Esmeralda","Specialty Coffee Association of Panama","产地组织 · 庄园介绍",null,"博克特庄园","https://scap-panama.com/haciendaesmeralda/"],
+    "auction":["Esmeralda Auction FAQ","Hacienda La Esmeralda","生产者拍卖资料",null,"博克特庄园批次","https://auction.haciendaesmeralda.com/faqs"],
+    "jaramillo-auction":["Hacienda La Esmeralda Auction 2025","Roast to Cup","行业拍卖索引","2025","Jaramillo · EA2 与 EA8","https://roasttocup.coffee/markets/auctions/estate-hacienda-la-esmeralda-2025/"],
+    "huila-do":["Café del Huila · Denominación de Origen","哥伦比亚工商监管机构 SIC","官方原产地规范","2013","乌伊拉原产地规定范围","https://sedeelectronica.sic.gov.co/temas/propiedad-industrial/direccion-de-signos-distintivos/denominaciones-de-origen/cafe-del-huila"],
+    "huila-cenicafe":["Denominación de Origen Café del Huila","Cenicafé","产地研究机构资料",null,"乌伊拉原产地规定范围","https://biblioteca.cenicafe.org/bitstream/10778/4350/1/cenbook-0026_34.pdf"],
+    "huila-fnc":["Café de Huila","Comité de Cafeteros del Huila / FNC","产地组织",null,"乌伊拉","https://huila.federaciondecafeteros.org/cafe-de-huila/"],
+    "pitalito-geo":["Pitalito","GeoNames","地理资料",null,"皮塔利托城镇","https://www.geonames.org/3672110"],
+    "pitalito-castillo":["Castillo de Finca Bello Horizonte","Herrera Café","生产者商业批次资料",null,"皮塔利托一处庄园","https://herreracafe.com/products/castillo"],
+    "huila-supplier":["Ficha técnica del café tradicional","供应商技术表 / ConnectAmericas","商业资料",null,"皮塔利托等四个市镇","https://connectamericas.com/sites/default/files/company_files/FICHA%20TECNICA%20DEL%20CAFE%20TRADICIONAL.pdf"],
+    "gesha":["Geisha (Panama)","World Coffee Research","研究机构品种目录",null,"巴拿马 T2722 品系","https://varieties.worldcoffeeresearch.org/varieties/geisha-Panama"],
+    "sl28":["SL28","World Coffee Research","研究机构品种目录",null,"SL28","https://varieties.worldcoffeeresearch.org/varieties/sl28"],
+    "sl34":["SL34","World Coffee Research","研究机构品种目录",null,"SL34","https://varieties.worldcoffeeresearch.org/varieties/sl34"],
+    "ruiru11":["Ruiru 11","World Coffee Research","研究机构品种目录",null,"Ruiru 11","https://varieties.worldcoffeeresearch.org/varieties/ruiru-11"],
+    "typica":["Typica","World Coffee Research","研究机构品种目录",null,"Typica","https://varieties.worldcoffeeresearch.org/varieties/typica"],
+    "bourbon":["Bourbon","World Coffee Research","研究机构品种目录",null,"Bourbon","https://varieties.worldcoffeeresearch.org/varieties/bourbon"],
+    "caturra":["Caturra","World Coffee Research","研究机构品种目录",null,"Caturra","https://varieties.worldcoffeeresearch.org/varieties/caturra"],
+    "castillo":["Características fenotípicas de componentes de variedad Castillo en dos ambientes","Alvarado-Alvarado 与 Ochoa-Fonseca · Cenicafé","学术研究","2006","Castillo 及其后代","https://biblioteca.cenicafe.org/jspui/handle/10778/120"],
+    "process-overview":["Coffee Development Report 2020 · Post-harvest processing methods","International Coffee Organization","国际组织报告","2020","通用处理法","https://ico.org/wp-content/uploads/2022/11/CDR2020.pdf#page=62"],
+    "process-study":["Exploring coffee processing stages: Wet fermentation with and without Saccharomyces cerevisiae vs. Conventional process","Bressani 等 · World Journal of Microbiology & Biotechnology","学术研究","2025","控氧与接种研究样本","https://pubmed.ncbi.nlm.nih.gov/40555793/"]
+  }
+}

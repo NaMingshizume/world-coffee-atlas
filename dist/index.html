@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从世界地图进入咖啡产地，观察地形、植物、加工与杯中表现。">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>世界咖啡档案 · World Coffee Atlas</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./atlas.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="#map" aria-label="世界咖啡档案首页">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><ellipse cx="23" cy="23" rx="10" ry="21"/><path d="M2 23h42m-37 12h32M7 11h32"/></svg>
+      <span>世界咖啡档案<small>WORLD COFFEE ATLAS</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#map" data-page="map">产区地图</a>
+      <a href="#varieties" data-page="varieties">品种谱系</a>
+      <a href="#process" data-page="process">处理法</a>
+      <a href="#calendar" data-page="calendar">季节日历</a>
+      <a href="#compare" data-page="compare">风土对照</a>
+    </nav>
+    <a class="source-link" href="#sources">资料与方法 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section id="map-page">
+      <div class="hero shell">
+        <div>
+          <div class="overline"><i></i> TERROIR FIRST <span>风土至上</span></div>
+          <h1>从一片土地，<em>读懂一杯咖啡。</em></h1>
+        </div>
+        <p>沿地图走进咖啡产区，查看山地剖面、栽培品种与加工传统，再回到杯中理解风味。</p>
+      </div>
+      <div class="atlas shell">
+        <section class="mapbox" aria-label="交互式咖啡地图">
+          <div class="mapbar">
+            <div id="crumbs" aria-label="地图层级"></div>
+            <div id="modes" aria-label="地图模式"></div>
+          </div>
+          <div id="stage">
+            <svg id="geography" aria-label="世界地图" role="group" tabindex="0"></svg>
+            <canvas id="terrain" aria-label="三维高程网格。方向键旋转，W 和 S 调整俯仰。" tabindex="0" hidden></canvas>
+            <div id="map-tooltip" role="status" hidden></div>
+            <div id="terrain-help" hidden></div>
+            <div id="map-error" role="status" hidden></div>
+            <div class="zoom" aria-label="地图控制">
+              <button id="zoom-in" type="button" aria-label="放大">+</button>
+              <button id="zoom-out" type="button" aria-label="缩小">−</button>
+              <button id="reset" type="button" aria-label="重置视图">⌖</button>
+            </div>
+          </div>
+          <div class="mapfoot"><span id="legend"></span><span id="credit"></span></div>
+        </section>
+        <aside class="rail" id="rail" aria-label="地图索引与产区详情"></aside>
+      </div>
+      <div id="dossier" class="shell" hidden></div>
+      <section class="explore shell" aria-label="继续探索">
+        <a href="#varieties"><span>品种谱系</span><small>追踪选育与传播</small><b aria-hidden="true">↗</b></a>
+        <a href="#calendar"><span>季节日历</span><small>按月份查阅采收记录</small><b aria-hidden="true">↗</b></a>
+        <a href="#compare"><span>风土对照</span><small>并排阅读产地证据</small><b aria-hidden="true">↗</b></a>
+      </section>
+    </section>
+    <section id="knowledge" class="shell" hidden></section>
+  </main>
+  <footer class="footer shell"><span>世界咖啡档案 · World Coffee Atlas</span><a href="#sources">资料与地图署名 ↗</a></footer>
+</body>
+</html>
