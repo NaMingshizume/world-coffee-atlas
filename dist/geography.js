@@ -4,11 +4,6 @@ const views = {
   "北美洲": [-96, 35, 136], "南美洲": [-61, -13, 75],
   "大洋洲": [145, -19, 80], "欧洲": [17, 52, 54],
 };
-const countries = {
-  "231": [39.7, 8.5, 16], "404": [37.5, 0.45, 13],
-  "887": [47.8, 15.6, 14], "591": [-80.2, 8.6, 8],
-  "170": [-73.7, 4, 18],
-};
 const labels = [
   [-112, 48, "NORTH AMERICA", 0], [-62, -25, "SOUTH AMERICA", 0],
   [19, -16, "AFRICA", 0], [27, 53, "EUROPE", 0], [100, 47, "ASIA", 0],
@@ -27,7 +22,7 @@ function tag(name, attributes = {}, label) {
   return node;
 }
 
-export function worldMap(svg, tooltip, topology, regions, callbacks) {
+export function worldMap(svg, tooltip, topology, regions, countries, callbacks) {
   const { scale, translate } = topology.transform;
   const arcs = topology.arcs.map(arc => {
     let x = 0, y = 0;
@@ -48,10 +43,36 @@ export function worldMap(svg, tooltip, topology, regions, callbacks) {
   }
   const land = topology.objects.countries.geometries.filter(geometry => geometry.id !== "010").map(geometry => {
     const polygons = geometry.type === "Polygon" ? [geometry.arcs] : geometry.arcs;
-    return { id: geometry.id, polygons: polygons.map(polygon => polygon.map(ring)) };
+    const shape = polygons.map(polygon => polygon.map(ring)).map(polygon => {
+      const crosses = polygon[0].some(([x]) => x < -180.00001 || x > 180.00001);
+      return (crosses ? [-360, 0, 360] : [0]).map(offset => polygon.map(coords => {
+        if (!coords.length) return "";
+        const first = coords[0][0];
+        const offsetToOuter = 360 * Math.round((polygon[0][0][0] - first) / 360);
+        return "M" + coords.map(([x, y]) => `${(x + offset + offsetToOuter).toFixed(3)},${y.toFixed(3)}`).join("L") + "Z";
+      }).join("")).join("");
+    }).join("");
+    return { id: geometry.id, shape };
   });
   const markers = regions.filter(region => !region.parent);
+  const countryPoints = [...countries.values()];
+  const landLayer = tag("g");
+  const gridLayer = tag("g", { "pointer-events": "none" });
+  const outlines = tag("g");
+  const guides = tag("g", { "pointer-events": "none" });
+  const overlays = tag("g");
+  const pinsLayer = tag("g");
+  svg.append(guides, landLayer, gridLayer, outlines, overlays, pinsLayer);
+  for (const country of land) {
+    const path = tag("path", { d: country.shape, class: "land", "fill-rule": "evenodd" });
+    if (countries.has(country.id)) {
+      path.style.cursor = "pointer";
+      path.dataset.country = country.id;
+    }
+    landLayer.append(path);
+  }
   let selection = {}, center, width, height, zoomLevel = 1, frame = 0;
+  let gridVisible = true;
   const contacts = new Map();
 
   function draw() {
@@ -67,24 +88,12 @@ export function worldMap(svg, tooltip, topology, regions, callbacks) {
     const fragment = document.createDocumentFragment();
     for (let i = -180; i <= 180; i += 20) fragment.append(tag("path", { d: `M${px(i)} 0V${height}`, class: "gridline" }));
     for (let i = -80; i <= 80; i += 20) fragment.append(tag("path", { d: `M0 ${py(i)}H${width}`, class: "gridline" }));
-    for (const country of land) {
-      const d = country.polygons.map(polygon => {
-        const crosses = polygon[0].some(([x]) => x < -180.00001 || x > 180.00001);
-        return (crosses ? [-360, 0, 360] : [0]).map(offset => polygon.map(coords => {
-          if (!coords.length) return "";
-          const first = coords[0][0];
-          const offsetToOuter = 360 * Math.round((polygon[0][0][0] - first) / 360);
-          return "M" + coords.map(([x, y]) => `${px(x + offset + offsetToOuter).toFixed(1)},${py(y).toFixed(1)}`).join("L") + "Z";
-        }).join("")).join("");
-      }).join("");
-      const target = markers.find(region => region.iso === country.id);
-      const path = tag("path", { d, class: selection.iso === country.id ? "land active" : "land", "fill-rule": "evenodd" });
-      if (target) {
-        path.style.cursor = "pointer";
-        path.dataset.country = country.id;
-      }
-      fragment.append(path);
-    }
+    guides.replaceChildren(fragment);
+    const transform = `translate(${px(0)} ${py(0)}) scale(${unit} ${-unit})`;
+    landLayer.setAttribute("transform", transform);
+    gridLayer.setAttribute("transform", transform);
+    outlines.setAttribute("transform", transform);
+    gridLayer.toggleAttribute("hidden", !gridVisible);
     fragment.append(tag("rect", { x: 0, y: py(23.44), width, height: unit * 46.88, class: "belt", "pointer-events": "none" }));
     for (const latitude of [-23.44, 23.44]) {
       fragment.append(tag("path", { d: `M0 ${py(latitude)}H${width}`, class: "gridline tropic", "pointer-events": "none" }));
@@ -95,35 +104,48 @@ export function worldMap(svg, tooltip, topology, regions, callbacks) {
         fragment.append(tag("text", { x: px(x), y: py(y), "text-anchor": "middle", class: isOcean ? "ocean-name" : "continent-name" }, text));
       }
     }
+    overlays.replaceChildren(fragment);
     const pins = selection.region
       ? regions.filter(region => region.id === selection.region.id || region.parent === selection.region.id || region.id === selection.region.parent)
-      : markers.filter(region => (!selection.continent || region.continent === selection.continent) && (!selection.iso || region.iso === selection.iso));
+      : selection.iso
+        ? markers.filter(region => region.iso === selection.iso && (!selection.kind || region.kind === selection.kind || (selection.kind === "origin" && region.kind === "archive")))
+        : countryPoints.filter(item => (!selection.continent || item.continent === selection.continent)).map(item => ({ ...item, lon:item.position[0], lat:item.position[1], kind:"country" }));
+    pins.sort((a, b) => Number(a.kind === "model") - Number(b.kind === "model"));
+    const labelled = [];
     for (const region of pins) {
       const x = px(region.lon), y = py(region.lat);
       if (x < -80 || x > width + 80 || y < -25 || y > height + 25) continue;
-      const pin = tag("g", { class: region.id === selection.region?.id ? "pin selected" : "pin",
-        transform: `translate(${x} ${y})`, role: "button", tabindex: "0", "aria-label": `进入${region.name}三维地形` });
-      pin.dataset.region = region.id;
+      const country = region.kind === "country";
+      const compact = country || region.kind === "model";
+      const pin = tag("g", { class: `pin ${region.kind}${region.id && region.id === selection.region?.id ? " selected" : ""}`,
+        transform: `translate(${x} ${y})`, role: "button", tabindex: "0", "aria-label": country ? `查看${region.name}产区` : `进入${region.name}三维地形` });
+      if (country) pin.dataset.country = region.iso;
+      else pin.dataset.region = region.id;
       let [lx, ly] = callouts[region.id] || [16, 24];
       if (width < 540) {
         lx = Math.sign(lx) * 13;
         if (region.id === "haraz") ly = -25;
       }
-      pin.append(tag("circle", { class: "pin-halo", r: "12" }));
-      pin.append(tag("path", { class: "pin-stem", d: `M0 0L${lx * .68} ${ly - 4}H${lx - Math.sign(lx) * 2}` }));
-      pin.append(tag("circle", { class: "pin-dot", r: "5.5" }));
-      pin.append(tag("text", { x: lx, y: ly, "text-anchor": lx < 0 ? "end" : "start" }, region.name));
+      pin.append(tag("circle", { class: "pin-target", r: compact ? "9" : "13" }));
+      if (!compact || (!country && zoomLevel >= 2)) pin.append(tag("circle", { class: "pin-halo", r: compact ? "7" : "10" }));
+      pin.append(tag("circle", { class: "pin-dot", r: country ? (region.production > 200000 ? "4.6" : "3") : compact ? "3.2" : "5" }));
+      const label = (!compact || (selection.continent && country && region.production > 50000) || (!country && zoomLevel >= 2.2));
+      if (label && labelled.every(([left, top]) => Math.abs(left - x) > 61 || Math.abs(top - y) > 20)) {
+        labelled.push([x, y]);
+        pin.append(tag("text", { x: lx, y: ly, "text-anchor": lx < 0 ? "end" : "start" }, region.name));
+      }
       pin.addEventListener("pointerenter", () => showTooltip(region, x, y));
       pin.addEventListener("pointerleave", hideTooltip);
       pin.addEventListener("focus", () => showTooltip(region, x, y));
       pin.addEventListener("blur", hideTooltip);
       fragment.append(pin);
     }
-    svg.replaceChildren(fragment);
+    pinsLayer.replaceChildren(fragment);
   }
 
   function showTooltip(region, x, y) {
-    tooltip.textContent = `${region.country} · ${region.name}｜${region.tag}`;
+    tooltip.textContent = region.kind === "country" ? `${region.name} · ${region.regions?.filter(place => !place.parent).length || 0} 个位置`
+      : `${region.country} · ${region.name}｜${region.tag}`;
     tooltip.style.left = `${Math.max(8, Math.min(x + 18, width - 214))}px`;
     tooltip.style.top = `${Math.max(10, y - 50)}px`;
     tooltip.hidden = false;
@@ -139,9 +161,15 @@ export function worldMap(svg, tooltip, topology, regions, callbacks) {
   function setCenter() {
     const { region, iso, continent } = selection;
     const mobile = svg.getBoundingClientRect().width < 540;
-    const countryPin = iso && markers.find(item => item.iso === iso);
+    const country = countries.get(iso);
+    const relevant = iso && markers.filter(item => item.iso === iso);
+    const box = country?.cropBounds || country?.bounds;
+    const focus = relevant?.length ? relevant.map(place => [place.lon, place.lat]) : (box ? [[box[0], box[1]], [box[2], box[3]]] : [country?.position || [0, 0]]);
+    const west = Math.min(...focus.map(point => point[0])), east = Math.max(...focus.map(point => point[0]));
+    const south = Math.min(...focus.map(point => point[1])), north = Math.max(...focus.map(point => point[1]));
+    const extent = Math.min(115, Math.max((east - west) * 1.24, (north - south) * (mobile ? 1.35 : 2.35), 2.1));
     center = region ? [region.lon, region.lat, Math.max(1.4, region.span / 58)]
-      : iso ? (countries[iso] || [countryPin.lon, countryPin.lat, 17]).slice()
+      : iso ? [(west + east) / 2, (south + north) / 2, extent]
       : continent ? views[continent].slice()
       : mobile ? [7, 8, 318] : [3, 14, 373];
     zoomLevel = 1;
@@ -161,6 +189,13 @@ export function worldMap(svg, tooltip, topology, regions, callbacks) {
 
   function enterAtCenter() {
     const span = center[2] / zoomLevel;
+    if (!selection.iso) {
+      const nearest = countryPoints.find(country => (!selection.continent || country.continent === selection.continent) &&
+        span < 11 && Math.hypot(center[0] - country.position[0], center[1] - country.position[1]) < span / 4);
+      if (!nearest) return false;
+      callbacks.country(nearest.iso);
+      return true;
+    }
     const candidate = markers.find(region =>
       (!selection.continent || region.continent === selection.continent) &&
       (!selection.iso || region.iso === selection.iso) &&
@@ -225,7 +260,37 @@ export function worldMap(svg, tooltip, topology, regions, callbacks) {
   });
   new ResizeObserver(schedule).observe(svg);
   return {
-    select(nextSelection) { selection = nextSelection; setCenter(); },
+    select(nextSelection) {
+      if (nextSelection.iso !== selection.iso) {
+        gridLayer.replaceChildren();
+        outlines.replaceChildren();
+      }
+      landLayer.querySelector(".active")?.classList.remove("active");
+      if (nextSelection.iso) landLayer.querySelector(`[data-country="${nextSelection.iso}"]`)?.classList.add("active");
+      selection = nextSelection;
+      setCenter();
+    },
+    grid(cells) {
+      const parts = [[], [], []];
+      for (const [row, col, arabica, robusta] of cells) {
+        const longitude = (col / 12 - 180).toFixed(4);
+        const latitude = (90 - (row + 1) / 12).toFixed(4);
+        const group = robusta === 0 || arabica > robusta * 4 ? 0 : (arabica === 0 || robusta > arabica * 4 ? 1 : 2);
+        parts[group].push(`M${longitude},${latitude}h.082v.082h-.082z`);
+      }
+      gridLayer.replaceChildren(...parts.map((part, i) => tag("path", { d: part.join(""), class: `crop-grid crop-${i}` })));
+    },
+    outlines(shapes) {
+      outlines.replaceChildren(...shapes.map(shape => {
+        const d = shape.polygons.map(polygon => polygon.map(ring =>
+          "M" + ring.map(([x, y]) => `${x},${y}`).join("L") + "Z").join("")).join("");
+        const path = tag("path", { d, class: `origin-outline ${shape.precision}`, "fill-rule": "evenodd" });
+        path.dataset.region = shape.id;
+        return path;
+      }));
+    },
+    showGrid(visible) { gridVisible = visible; schedule(); },
+    filter(kind) { selection = { ...selection, kind }; schedule(); },
     reset: setCenter,
     zoom,
   };

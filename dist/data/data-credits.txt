@@ -1,0 +1,36 @@
+World Coffee Atlas / 世界咖啡档案 — Data attribution
+
+FAOSTAT Crops and Livestock Products (FAO), Coffee, green / Production / 2024.
+https://www.fao.org/faostat/en/#data/QCL
+License: https://creativecommons.org/licenses/by/4.0/ and the FAOSTAT terms of use.
+Country and area records are independently reported units; overlapping roll-ups are omitted.
+
+International Food Policy Research Institute (IFPRI), 2026, Global Spatially-Disaggregated
+Crop Production Statistics Data for 2020 Version 2.0 Release 2.
+https://doi.org/10.7910/DVN/SWPENT
+Distribution used: https://cgiar-climate-data-hub.github.io/catalog/spam2020/
+The processed MapSPAM data (coverage.json model fields and grids/) are shared under
+https://creativecommons.org/licenses/by-sa/4.0/. Changes include filtering to the two
+coffee bands, grouping cells by centroid into Natural Earth geography, and rounding.
+
+Natural Earth Admin 0 and Admin 1 data are public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+
+Coffee World Map / Emil Björk; portions derived from geoBoundaries, OSM, IBGE and TIGER
+as attributed by that provider. https://coffeeworldmap.org/en/about
+Coffee World Map portions of open-origins.json (sources beginning cwm-) and datasets in
+origin-shapes/ are a derived database under https://opendatacommons.org/licenses/odbl/1-0/.
+Changes include preserving attributed factual fields, rounding published polygon
+coordinates, translating selected names, and omitting unsupported approximations.
+Upstream database: https://coffeeworldmap.org/data/polygons.core.geojson and
+https://coffeeworldmap.org/data/polygons.rest.geojson.
+
+Open Origin coffee index (records with open-origin- sources):
+https://glc-works.github.io/open-origin/ — https://creativecommons.org/licenses/by/4.0/.
+Reference labels have been shortened and selected coordinates retained.
+
+Mapzen Terrain Tiles / AWS Open Data:
+https://www.mapzen.com/blog/terrain-tile-service/
+Terrarium tile values have been decoded and sampled into geographic meshes.
+
+Each photograph retains its credits and license on the displayed figure.

@@ -1,5 +1,6 @@
 import { worldMap } from "./geography.js";
 import { terrainView } from "./terrain.js";
+import { landArea, produced, readCatalog, species } from "./catalog.js";
 
 const $ = selector => document.querySelector(selector);
 const format = n => new Intl.NumberFormat("zh-CN").format(n);
@@ -30,28 +31,37 @@ const fetchJSON = async path => {
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 };
-const [atlas, topology] = await Promise.all([fetchJSON("./data/atlas.json"), fetchJSON("./data/world.json")]).catch(() => {
+const catalog = await readCatalog(fetchJSON).catch(error => {
   $("main").innerHTML = '<p class="shell error-box" role="alert">档案载入失败。请刷新后重试。</p>';
-  return [];
+  throw error;
 });
-if (!atlas) throw new Error("Atlas data could not be loaded");
+const { atlas, countries, topology } = catalog;
 
 const records = new Map(atlas.regions.map(record => [record.id, record]));
 const primary = atlas.regions.filter(record => !record.parent);
-const continents = Object.keys(levelIndex).filter(name => primary.some(region => region.continent === name));
-const countries = new Map(primary.map(record => [record.iso, record]));
+const orderedCountries = [...countries.values()].sort((a, b) => (b.production || 0) - (a.production || 0) || a.name.localeCompare(b.name, "zh"));
+const continents = Object.keys(levelIndex).filter(name => orderedCountries.some(country => country.continent === name));
 const varieties = new Map(atlas.varieties.map(record => [record.id, record]));
 const methods = new Map(atlas.methods.map(record => [record.id, record]));
 const canvas = $("#terrain"), geography = $("#geography"), help = $("#terrain-help");
 const terrain = terrainView(canvas, help);
-const map = worldMap(geography, $("#map-tooltip"), topology, atlas.regions, {
+const map = worldMap(geography, $("#map-tooltip"), topology, atlas.regions, countries, {
   region: id => navigate(regionPath(id)),
   country: iso => navigate(`#map/country/${iso}`),
 });
 const meshCache = new Map();
+const grids = new Map();
+const outlines = new Map();
 let selection = {}, mode = "map", tab = "land", currentMesh, profileRow, terrainRequest = 0, oldPage;
 let compareIds = ["yirgacheffe", "nyeri"];
 let calendarStage = "harvest";
+const indexSettings = { query:"", kind:"" };
+let cropGrid = true;
+const kindNames = { archive:"深度档案", origin:"具名产区", model:"种植分布估计" };
+const countryPath = iso => `#map/country/${iso}`;
+const isMatch = (text, query) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().includes(query.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase());
+
+$("#coverage-summary").innerHTML = `<span><b>${format(countries.size)}</b> 个生产国和地区</span><span><b>${format(atlas.regions.length)}</b> 个产区与种植位置</span>`;
 
 function coordinates(region) {
   return `${Math.abs(region.lat).toFixed(3)}°${region.lat < 0 ? "S" : "N"}  ·  ${Math.abs(region.lon).toFixed(3)}°${region.lon < 0 ? "W" : "E"}`;
@@ -79,20 +89,65 @@ function renderRail() {
   const { region, continent, iso } = selection;
   const rail = $("#rail");
   if (!region) {
-    const rows = primary.filter(item => (!continent || item.continent === continent) && (!iso || item.iso === iso));
-    rail.innerHTML = `<div class="rail-title"><h2>${iso ? escape(countries.get(iso).country) : continent || "产区索引"}</h2><span>${String(rows.length).padStart(2, "0")} / 产区</span></div>
-      <p class="sub">选择一个产区，进入三维地形</p>
-      <div class="rail-list">${rows.map(item => `<a class="rail-row" href="${regionPath(item.id)}"><span class="index">${levelIndex[item.continent]}</span>
-        <span><strong>${escape(item.name)}</strong><small>${escape(item.country)} · ${escape(item.en)}</small></span><span class="next" aria-hidden="true">↗</span></a>`).join("")}</div>
-      <div class="rail-context"><p>按大洲浏览</p><div class="continent-filters">${continents.map(name =>
-        `<a class="chip" ${name === continent && !iso ? 'aria-current="location"' : ""} href="#map/continent/${safePath(name)}">${name}</a>`).join("")}</div></div>`;
+    const country = countries.get(iso);
+    const countryRows = orderedCountries.filter(item => !continent || item.continent === continent);
+    const placeRows = country?.regions || primary.filter(item => !continent || item.continent === continent);
+    const title = country?.name || continent || "产区目录";
+    rail.innerHTML = `<div class="rail-title"><h2>${escape(title)}</h2>${country ? `<span>${escape(country.en)}</span>` : ""}</div>
+      ${country?.production ? `<p class="production"><strong>${format(country.production)}</strong> 吨生咖啡 · 2024 · ${produced(country.flag)} <a href="${sourcePath("faostat")}">FAOSTAT ↗</a></p>` : ""}
+      ${!country ? `<div class="continent-filters" aria-label="按洲浏览">${continents.map(name =>
+        `<a class="chip" ${name === continent ? 'aria-current="location"' : ""} href="#map/continent/${safePath(name)}">${name}</a>`).join("")}</div>` : ""}
+      <label class="rail-search"><span aria-hidden="true">⌕</span><input id="index-query" type="search" aria-label="搜索国家或产区" placeholder="${country ? "搜索此地的产区" : "搜索国家、产区或英文名"}" autocomplete="off"></label>
+      <div class="directory-tabs" aria-label="目录类型"></div>
+      <p id="results-count" class="sub" aria-live="polite"></p>
+      <div class="rail-list directory-list" id="directory-results"></div>
+      ${country ? '<p class="note directory-foot">点产区看三维地形。种植分布估计来自 2020 年模型。</p>'
+        : '<p class="note directory-foot">从国家和地区进入，或直接搜索产区。</p>'}`;
+    const field = $("#index-query");
+    field.value = indexSettings.query;
+    const tabs = country ? [["","全部"],["origin","具名产区"],["model","模型分布"]]
+      : [["","国家与地区"],["origin","具名产区"],["model","模型分布"]];
+    function showResults() {
+      const current = indexSettings.kind;
+      const query = field.value.trim();
+      const showCountries = !country && !current;
+      const matchingCountries = showCountries ? countryRows.filter(item => isMatch(`${item.name} ${item.en}`, query)) : [];
+      const matchingPlaces = ((!showCountries || query) ? placeRows : []).filter(item =>
+        (!current || (current === "origin" ? item.kind !== "model" : item.kind === current)) &&
+        isMatch(`${item.name} ${item.en} ${item.country} ${item.admin}`, query));
+      const output = $("#directory-results");
+      output.innerHTML = (matchingCountries.map(item => `<a class="rail-row" href="${countryPath(item.iso)}"><span class="point-key country-key"></span>
+        <span><strong>${escape(item.name)}</strong><small>${escape(item.en)}</small></span><span class="next">${item.regions?.filter(place => !place.parent).length || "·"}</span></a>`).join("") +
+        matchingPlaces.map(item => `<a class="rail-row" href="${regionPath(item.id)}"><span class="point-key ${item.kind}-key"></span>
+        <span><strong>${escape(item.name)}</strong><small>${escape(country ? item.en : item.country + " · " + item.en)}</small></span><span class="next" aria-hidden="true">↗</span></a>`).join(""))
+        || `<p class="directory-empty">${country && !placeRows.length ? "此地的种植位置待考证。国家或地区产量见上方统计。" : "这个范围内暂无匹配位置。"}</p>`;
+      const count = matchingCountries.length + matchingPlaces.length;
+      $("#results-count").textContent = directoryCount(matchingCountries.length, matchingPlaces.length, count);
+      output.scrollTop = 0;
+      if (country) map.filter(current);
+    }
+    function drawTabs() {
+      $(".directory-tabs").innerHTML = tabs.map(([value, name]) =>
+        `<button class="tab" type="button" data-kind="${value}" aria-pressed="${indexSettings.kind === value}">${name}</button>`).join("");
+      $(".directory-tabs").querySelectorAll("[data-kind]").forEach(button => button.onclick = () => {
+        indexSettings.kind = button.dataset.kind;
+        drawTabs();
+        $(".directory-tabs").querySelector(`[data-kind="${indexSettings.kind}"]`).focus({preventScroll:true});
+        showResults();
+      });
+    }
+    field.oninput = () => { indexSettings.query = field.value; showResults(); };
+    drawTabs();
+    showResults();
     return;
   }
   const children = atlas.regions.filter(item => item.parent === region.id);
-  rail.innerHTML = `<div class="rail-title"><span>${region.parent ? "微产区视窗" : "产区档案"}</span></div>
+  rail.innerHTML = `<div class="rail-title"><span>${region.parent ? "微产区视窗" : kindNames[region.kind]}</span></div>
     <h2>${escape(region.name)}</h2><p class="sub">${escape(region.en)} · ${escape(region.country)}</p>
     <div class="coordinates">${coordinates(region)}<br><span class="coords-label">${escape(region.point)}</span></div>
     <p class="rail-copy">${escape(region.intro)}</p>${evidence(region.introSources)}
+    ${region.kind === "model" ? `<dl class="model-areas">${[["arabica","阿拉比卡"],["robusta","罗布斯塔"]].filter(([key]) => region[key] > 0).map(([key,label]) =>
+      `<div><dt>${label} · 模型面积</dt><dd>${landArea(region[key])}</dd></div>`).join("")}</dl>` : ""}
     <div class="rail-actions"><button class="button primary" type="button" id="read-profile">阅读风土档案 ↓</button>
     <button class="button" id="add-compare" type="button" aria-pressed="${compareIds.includes(region.id)}">${compareIds.includes(region.id) ? "已加入对比" : "＋ 加入对比"}</button></div>
     ${children.length ? `<div class="rail-context">深入查看<div class="rail-list">${children.map(child => `<a class="rail-row" href="${regionPath(child.id)}"><span class="index">↳</span><span><strong>${escape(child.name)}</strong><small>${escape(child.en)}</small></span><span class="next">↗</span></a>`).join("")}</div></div>` : ""}`;
@@ -109,11 +164,19 @@ function renderRail() {
   };
 }
 
+function directoryCount(countriesShown, placesShown, total) {
+  if (!total) return "暂无结果";
+  const counts = [];
+  if (countriesShown) counts.push(`${format(countriesShown)} 个国家和地区`);
+  if (placesShown) counts.push(`${format(placesShown)} 个位置`);
+  return counts.join(" · ");
+}
+
 function renderControls() {
   const { continent, iso, region } = selection;
   const list = [['世界', '#map']];
   if (continent) list.push([continent, `#map/continent/${safePath(continent)}`]);
-  if (iso) list.push([countries.get(iso).country, `#map/country/${iso}`]);
+  if (iso) list.push([countries.get(iso).name, countryPath(iso)]);
   if (region?.parent) list.push([records.get(region.parent).name, regionPath(region.parent)]);
   if (region) list.push([region.name, regionPath(region.id)]);
   $("#crumbs").innerHTML = list.map(([label, target], i) =>
@@ -121,7 +184,15 @@ function renderControls() {
       : `<a class="crumb-current" href="${target}">${escape(label)}</a><span aria-hidden="true">/</span>`).join("");
   $("#modes").innerHTML = region ? `<button type="button" data-mode="map" aria-pressed="${mode === "map"}">平面</button>
     <button type="button" data-mode="terrain" aria-pressed="${mode === "terrain"}">3D 地形</button>
-    ${mode === "terrain" ? '<button id="relief" type="button" aria-label="切换高程倍率">垂直 ×2</button>' : ''}` : "";
+    ${mode === "terrain" ? '<button id="relief" type="button" aria-label="切换高程倍率">垂直 ×2</button>' : ""}` : "";
+  if (iso && mode === "map" && countries.get(iso).cells) {
+    $("#modes").insertAdjacentHTML("beforeend", `<button type="button" id="toggle-grid" aria-pressed="${cropGrid}">种植分布</button>`);
+    $("#toggle-grid").onclick = e => {
+      cropGrid = !cropGrid;
+      e.currentTarget.setAttribute("aria-pressed", cropGrid);
+      map.showGrid(cropGrid);
+    };
+  }
   $("#modes").querySelectorAll("[data-mode]").forEach(button => button.onclick = () => {
     mode = button.dataset.mode;
     showMap();
@@ -146,9 +217,25 @@ async function showMap() {
   $("#map-error").hidden = true;
   renderControls();
   if (!inTerrain) {
-    $("#legend").innerHTML = '<span class="map-key">档案参考点</span><span class="map-key band">南北回归线</span>';
+    $("#legend").innerHTML = selection.iso
+      ? '<span class="map-key">具名产区</span><span class="map-key model-key">模型位置</span><span class="map-key area-key">估计网格</span>'
+      : '<span class="map-key">生产国和地区</span><span class="map-key band">南北回归线</span>';
     $("#credit").innerHTML = `底图 · <a href="${sourcePath("world")}">Natural Earth</a>`;
-    map.select(selection);
+    map.select({ ...selection, kind:indexSettings.kind });
+    map.showGrid(cropGrid);
+    const iso = selection.iso;
+    if (iso && countries.get(iso)?.cells) {
+      if (!grids.has(iso)) grids.set(iso, fetchJSON(`./data/grids/${iso}.json`).catch(() => { grids.delete(iso); return []; }));
+      grids.get(iso).then(cells => {
+        if (request === terrainRequest && cells.length) map.grid(cells);
+      });
+    }
+    if (atlas.shapeCountries.has(iso)) {
+      if (!outlines.has(iso)) outlines.set(iso, fetchJSON(`./data/origin-shapes/${iso}.json`).catch(() => { outlines.delete(iso); return []; }));
+      outlines.get(iso).then(shapes => {
+        if (request === terrainRequest && shapes.length) map.outlines(shapes);
+      });
+    }
     return;
   }
   $("#legend").textContent = "载入高程…";
@@ -156,7 +243,8 @@ async function showMap() {
   help.textContent = "正在读取真实高程…";
   try {
     if (!meshCache.has(region.id)) {
-      meshCache.set(region.id, fetchJSON(`./data/terrain-${region.id}.json`).catch(error => {
+      const directory = region.kind === "archive" ? "./data" : "./data/meshes";
+      meshCache.set(region.id, fetchJSON(`${directory}/terrain-${region.id}.json`).catch(error => {
         meshCache.delete(region.id);
         throw error;
       }));
@@ -166,7 +254,7 @@ async function showMap() {
     currentMesh = data;
     profileRow = Math.floor(data.size / 2);
     terrain.load(data, region, row => { profileRow = row; renderProfile(); });
-    $("#legend").innerHTML = `<span>${format(data.min)} m</span><span class="ramp" aria-hidden="true"></span><span>${format(data.max)} m</span> · ${data.span} km 视窗`;
+    $("#legend").innerHTML = `<span>${format(data.min)} m</span><span class="ramp" aria-hidden="true"></span><span>${format(data.max)} m</span> · ${data.span} km 视窗${data.min < -40 ? "（含水下高程）" : ""}`;
     renderProfile();
   } catch {
     if (request !== terrainRequest) return;
@@ -238,37 +326,88 @@ const heading = (title, caption) => `<header class="section-head"><h1>${title}</
 const empty = message => `<p class="fact">${message}</p>`;
 
 function renderVarieties(target, chosen) {
-  target.innerHTML = heading("品种谱系", "查看阿拉比卡栽培材料的选育和传播。每份档案列出本图已有的产地记录。") +
-    '<div class="cards-tools"><label class="toolbar-label" for="variety-search">搜索品种</label><input type="search" id="variety-search" placeholder="如 SL28 或 Gesha"><a class="button" href="#varieties">全部品种</a></div><div class="collection" id="variety-list"></div>';
+  const selected = varieties.get(chosen);
+  const selectSpecies = species.find(item => item.id === chosen);
+  target.innerHTML = heading(selected?.name || selectSpecies?.name || "物种与品种谱系",
+    selectSpecies?.text || (selected ? "栽培材料与资料来源" : `按物种识别 ${atlas.varieties.length} 个栽培材料与地方称谓，查看可追溯的品种档案和产地记录。`)) +
+    (!chosen ? `<div class="species-index collection">${species.map(item =>
+      `<article class="card"><span class="eyeline">咖啡物种</span><h2><a href="#varieties/${item.id}">${escape(item.name)} ↗</a></h2>
+      <p class="scope"><i>${escape(item.latin)}</i></p><p>${escape(item.text)}</p>${evidence(item.sources)}</article>`).join("")}</div>` : "") +
+    (selectSpecies ? evidence(selectSpecies.sources) : "") +
+    '<div class="cards-tools variety-toolbar"><label class="toolbar-label" for="variety-search">搜索品种</label><input type="search" id="variety-search" placeholder="如 SL28 或 Gesha"><a class="button" href="#varieties">全部物种与品种</a></div><p id="variety-count" class="note"></p><div class="collection" id="variety-list"></div><div class="cards-tools" id="variety-more"></div>';
   const search = $("#variety-search");
+  let visible = 24;
   function show() {
-    const text = search.value.trim().toLowerCase();
-    const list = atlas.varieties.filter(variety => (!chosen || chosen === variety.id) && `${variety.name} ${variety.id} ${variety.type} ${variety.origin}`.toLowerCase().includes(text));
-    $("#variety-list").innerHTML = list.map(variety => {
+    const text = search.value.trim();
+    const list = atlas.varieties.filter(variety => (!chosen || chosen === variety.id || chosen === variety.species) &&
+      isMatch(`${variety.name} ${variety.id} ${variety.type} ${variety.origin || ""}`, text));
+    $("#variety-count").textContent = list.length ? `${list.length} 条品种与称谓记录` : "";
+    $("#variety-list").innerHTML = list.slice(0, visible).map(variety => {
       const locations = atlas.regions.filter(region => region.varieties.includes(variety.id));
-      return `<article class="card"><span class="eyeline">${escape(variety.type)} · Coffea arabica</span><h2>${escape(variety.name)}</h2>
-        <p class="scope">${escape(variety.origin)}</p><p>${escape(variety.relation)}</p>
+      const latin = species.find(item => item.id === variety.species)?.latin;
+      return `<article class="card"><span class="eyeline">${escape(variety.type)} · ${escape(latin)}</span>
+        <h2>${selected ? escape(variety.name) : `<a href="#varieties/${variety.id}">${escape(variety.name)} ↗</a>`}</h2>
+        ${variety.origin ? `<p class="scope">${escape(variety.origin)}</p>` : ""}
+        ${variety.relation ? `<p>${escape(variety.relation)}</p>` : '<p class="scope">名录条目。详细性状和育种来源见原始品种记录。</p>'}
         ${variety.parents?.length ? `<p>相关亲本或祖代 ${variety.parents.map(id => `<a class="chip" href="#varieties/${id}">${escape(varieties.get(id).name)}</a>`).join(" ")}</p>` : ""}
-        ${locations.length ? `<div class="citations" aria-label="地图中的产地记录">${locations.map(region => `<a class="button" href="${regionPath(region.id)}">${escape(region.name)} ↗</a>`).join("")}</div>` : ""}
-        ${locations.length > 1 ? `<button class="button" type="button" data-pair="${locations.map(region => region.id).slice(0,4).join(",")}">比较同品种的产地</button>` : ""}
+        ${locations.length ? `<div class="citations" aria-label="地图中的产地记录">${locations.slice(0, selected ? locations.length : 3).map(region => `<a class="button" href="${regionPath(region.id)}">${escape(region.name)} ↗</a>`).join("")}</div>` : ""}
+        ${selected && locations.length > 1 ? `<button class="button details-link" type="button" data-pair="${locations.map(region => region.id).slice(0,4).join(",")}">比较同品种的产地</button>` : ""}
         ${evidence(variety.sources)}</article>`;
     }).join("") || empty("没有匹配的品种记录。");
+    $("#variety-more").innerHTML = visible < list.length ? '<button class="button" type="button">显示更多品种</button>' : "";
+    $("#variety-more button")?.addEventListener("click", () => { visible += 24; show(); });
     target.querySelectorAll("[data-pair]").forEach(button => button.onclick = () => {
       compareIds = button.dataset.pair.split(",");
       navigate("#compare");
     });
   }
-  search.oninput = show;
+  search.oninput = () => { visible = 24; show(); };
   show();
 }
 
 function renderProcess(target, chosen) {
-  target.innerHTML = heading("处理法档案", "沿着鲜果到生豆的工序，查看果皮、果胶、发酵环境与干燥方式怎样组合。") +
-    (chosen ? '<p class="cards-tools"><a class="button" href="#process">查看全部处理法</a></p>' : "") +
-    `<div class="collection">${atlas.methods.filter(method => !chosen || method.id === chosen).map(method =>
-      `<article class="card"><h2>${escape(method.name)}</h2><p class="eyeline">${escape(method.steps)}</p><p>${escape(method.body)}</p>
-      <div class="citations">${atlas.regions.filter(region => region.methods.includes(method.id)).map(region => `<a class="chip" href="${regionPath(region.id)}">${escape(region.name)} ↗</a>`).join("")}</div>
-      ${evidence(method.sources)}</article>`).join("")}</div>`;
+  const selected = methods.get(chosen);
+  const groups = atlas.processGroups;
+  const stepList = steps => `<ol class="steps" aria-label="工序">${steps.split(" → ").map(step => `<li>${escape(step)}</li>`).join("")}</ol>`;
+  target.innerHTML = heading(selected?.name || "处理法档案", selected?.en || `${atlas.methods.length} 个条目，从鲜果分选到生豆调理。按工序组织常见路线、地方称谓和实验做法。`) +
+    (selected ? '<div class="cards-tools"><a class="button" href="#process">查看全部处理法</a></div>'
+      : `<section class="process-banner"><div><h2>从鲜果到生豆</h2><p>先选主处理路线，再查看发酵、去胶与干燥怎样组合。</p></div>
+        ${stepList("鲜果 → 去皮或整果 → 发酵与调理 → 干燥 → 生豆")}</section>
+        <div class="cards-tools"><label class="toolbar-label" for="process-query">搜索工艺</label><input id="process-query" type="search" placeholder="如湿刨、Giling Basah、脱因">
+          <label class="toolbar-label" for="process-group">工序</label><select id="process-group"><option value="">全部工序</option>${groups.map(group =>
+           `<option value="${group.id}">${escape(group.name)}</option>`).join("")}</select></div>`) +
+    '<div id="process-results"></div>';
+  function card(method) {
+    const sites = atlas.regions.filter(region => region.methods.includes(method.id));
+    const linked = [...(method.base || []), ...atlas.methods.filter(candidate => candidate.base?.includes(method.id)).map(candidate => candidate.id)];
+    return `<article class="card process-card">
+      <span class="caption">${escape(groups.find(group => group.id === method.group).name)}</span>
+      <h2>${selected ? escape(method.name) : `<a href="#process/${method.id}">${escape(method.name)} ↗</a>`}</h2>
+      <p class="scope">${escape(method.en)}</p>${stepList(method.steps)}
+      <p>${escape(method.body)}</p>
+      <div class="citations">${linked.map(id => `<a class="chip" href="#process/${id}">${escape(methods.get(id).name)}</a>`).join("")}</div>
+      ${sites.length && selected ? `<p class="note details-link">产地档案</p><div class="citations">${sites.map(region => `<a class="chip" href="${regionPath(region.id)}">${escape(region.name)} ↗</a>`).join("")}</div>` : ""}
+      ${sites.length && !selected ? `<a class="note details-link" href="#process/${method.id}">${sites.length} 个关联产地 ↗</a>` : ""}
+      <div class="record note">${escape(method.record)}</div>${evidence(method.sources)}</article>`;
+  }
+  function refresh() {
+    const query = $("#process-query")?.value.trim() || "";
+    const group = $("#process-group")?.value || "";
+    const results = atlas.methods.filter(method => (!selected || method.id === selected.id) &&
+      (!group || method.group === group) && isMatch(`${method.name} ${method.en} ${method.aliases.join(" ")} ${method.body}`, query));
+    $("#process-results").innerHTML = (selected
+      ? `<div class="collection">${results.map(card).join("")}</div>`
+      : groups.map(entry => {
+        const items = results.filter(method => method.group === entry.id);
+        return items.length ? `<section class="process-section"><h2>${escape(entry.name)}</h2><p class="note">${escape(entry.body)}</p>
+        <div class="collection">${items.map(card).join("")}</div></section>` : "";
+      }).join("")) || empty("没有找到匹配工艺。");
+  }
+  if (!selected) {
+    $("#process-query").oninput = refresh;
+    $("#process-group").onchange = refresh;
+  }
+  refresh();
 }
 
 function renderCases(region) {
@@ -285,28 +424,44 @@ function renderCases(region) {
 const stageSelect = () => Object.entries(stages).map(([id, name]) => `<option value="${id}" ${id === calendarStage ? "selected" : ""}>${name}</option>`).join("");
 function renderCalendar(target) {
   target.innerHTML = heading("咖啡季节日历", "月份来自有明确地域范围的报告。采收会因海拔、年份和地块而提前或推迟。") +
-    `<div class="cards-tools"><label class="toolbar-label" for="calendar-stage">查看阶段</label><select id="calendar-stage">${stageSelect()}</select></div>
+    `<div class="cards-tools"><label class="toolbar-label" for="calendar-stage">查看阶段</label><select id="calendar-stage">${stageSelect()}</select>
+    <label class="toolbar-label" for="calendar-query">搜索产地</label><input id="calendar-query" type="search" placeholder="产区或国家"></div>
     <div class="table-wrap"><table class="calendar"><thead><tr><th>地区与证据范围</th>${Array.from({length:12}, (_, index) => `<th scope="col">${index + 1}月</th>`).join("")}</tr></thead><tbody>
-    ${atlas.regions.map(region => {
+    ${atlas.regions.filter(region => region.kind !== "model").map(region => {
       const entry = region.calendar.find(item => item.stage === calendarStage);
-      return `<tr><th scope="row"><a href="${regionPath(region.id)}">${escape(region.name)} ↗</a><p class="note">${entry ? escape(entry.scope) : "月份待考证"}</p>${entry ? evidence(entry.sources) : ""}</th>
+      return `<tr data-origin="${region.id}"><th scope="row"><a href="${regionPath(region.id)}">${escape(region.name)} ↗</a><p class="note">${escape(region.country)} · ${entry ? escape(entry.scope) : "月份待考证"}</p>${entry ? evidence(entry.sources) : ""}</th>
         ${entry ? Array.from({length:12}, (_, index) => `<td>${entry.months.includes(index + 1) ? `<span class="season">${stages[calendarStage]}</span>` : "·"}</td>`).join("") : '<td colspan="12" class="note">资料待考证</td>'}</tr>`;
-    }).join("")}</tbody></table></div>`;
+    }).join("")}<tr id="calendar-empty" hidden><td colspan="13">暂无匹配产地。</td></tr></tbody></table></div>`;
+  const search = $("#calendar-query");
+  search.oninput = () => {
+    const query = search.value.trim();
+    let matches = 0;
+    for (const row of target.querySelectorAll("[data-origin]")) {
+      const place = records.get(row.dataset.origin);
+      row.hidden = !isMatch(`${place.name} ${place.en} ${place.country}`, query);
+      if (!row.hidden) matches++;
+    }
+    $("#calendar-empty").hidden = matches > 0;
+  };
   $("#calendar-stage").onchange = e => {
     calendarStage = e.currentTarget.value;
+    const query = search.value;
     renderCalendar(target);
+    $("#calendar-query").value = query;
+    $("#calendar-query").oninput();
     $("#calendar-stage").focus();
   };
 }
 
 function renderCompare(target) {
-  const options = (chosen, emptyLabel = "") => (emptyLabel ? `<option value="">${emptyLabel}</option>` : "") + atlas.regions.map(region =>
+  const workingList = atlas.regions.filter(region => region.kind !== "model" || compareIds.includes(region.id));
+  const options = (chosen, emptyLabel = "", list = workingList) => (emptyLabel ? `<option value="">${emptyLabel}</option>` : "") + list.map(region =>
     `<option value="${region.id}" ${region.id === chosen ? "selected" : ""} ${region.id !== chosen && compareIds.includes(region.id) ? "disabled" : ""}>${escape(region.country)} · ${escape(region.name)}</option>`).join("");
   const chosen = compareIds.map(id => records.get(id));
   target.innerHTML = heading("风土对照", "并排查看最多四个产地。对照表保留来源的地理范围、样本条件与资料缺口。") +
     `<div class="cards-tools">${chosen.map((region, i) =>
       `<select class="compare-select" data-i="${i}" aria-label="产地 ${i + 1}">${options(region.id)}</select>`).join("")}
-      ${chosen.length < 4 ? `<select id="compare-add" aria-label="添加对比产地">${options("", "＋ 添加产地")}</select>` : ""}
+      ${chosen.length < 4 ? `<input id="compare-query" type="search" aria-label="搜索对比产地" placeholder="按名称筛选可添加产地"><select id="compare-add" aria-label="添加对比产地">${options("", "＋ 添加产地")}</select>` : ""}
       ${chosen.length > 2 ? '<button class="button" id="compare-remove" type="button">移除末列</button>' : ""}</div>
     <div class="table-wrap"><table class="comparison"><thead><tr><th scope="col">维度</th>${chosen.map(region => `<th scope="col"><a href="${regionPath(region.id)}">${escape(region.name)} ↗</a><p class="note">${escape(region.country)} · ${escape(region.admin)}</p></th>`).join("")}</tr></thead>
     <tbody>${["altitude","terrain","climate","soil","plant","process","harvest","flavor"].map(key =>
@@ -329,6 +484,12 @@ function renderCompare(target) {
     renderCompare(target);
     target.querySelector(`[data-i="${compareIds.length - 1}"]`).focus();
   };
+  if ($("#compare-query")) $("#compare-query").oninput = e => {
+    const query = e.currentTarget.value.trim();
+    const list = query ? atlas.regions.filter(region => !compareIds.includes(region.id) &&
+      isMatch(`${region.name} ${region.en} ${region.country}`, query)).slice(0, 100) : workingList;
+    $("#compare-add").innerHTML = options("", list.length ? "＋ 添加产地" : "暂无匹配产地", list);
+  };
   if ($("#compare-remove")) $("#compare-remove").onclick = () => {
     compareIds.pop();
     renderCompare(target);
@@ -338,12 +499,14 @@ function renderCompare(target) {
 
 function renderSources(target, chosen) {
   target.innerHTML = heading("资料与方法", "地域范围、资料类型和核验时间与来源一起存档。地图点位表示参考位置，采样窗口用于阅读地形。") +
-    `<div class="collection"><article class="card"><h2>地形的读法</h2><p>三维图以 Mapzen Terrarium 数字高程瓦片为底，从缩放层级 12 解码并重采样为 71 × 71 网格。三维图默认垂直放大两倍，可调整为实地比例。剖面、图例和点读数显示原始高程的近似值。</p>${evidence(["world","dem"])}</article>
-    <article class="card"><h2>资料可信度</h2><p><b>已交叉验证</b> 同一事实由两份列出的可靠资料共同支持。<br><b>有来源</b> 有可追溯资料，适用范围见条目。<br><b>待考证</b> 目前缺少足以填写该字段的来源。</p></article></div>
+    `<div class="collection"><article class="card"><h2>目录和取样</h2><p>FAOSTAT 2024 年生咖啡有正产量的名录覆盖 ${atlas.coverage.positiveCountries} 个独立统计地区。MapSPAM 的 2020 年模型网格按中心点落区，约 9 公里一格；${format(atlas.coverage.unassignedCells)} 个格心在采用的行政图外，未归入行政档案。具名产区的行政替代轮廓用虚线。</p>${evidence(["faostat","spam","admin1"])}</article>
+    <article class="card"><h2>地形的读法</h2><p>三维图使用 Mapzen Terrarium 数字高程数据，按产地重采样为 49 或 71 行。三维图默认垂直放大两倍，可调整为实地比例。剖面、图例和点读数显示原始高程的近似值。</p>${evidence(["world","dem"])}</article>
+    <article class="card"><h2>资料可信度</h2><p><b>已交叉验证</b> 同一事实由两份列出的可靠资料共同支持。<br><b>有来源</b> 有可追溯资料，适用范围见条目。<br><b>待考证</b> 目前缺少足以填写该字段的来源。</p>
+    <p><a class="chip" href="./data/open-origins.json" download>具名产区数据</a> <a class="chip" href="./data/data-credits.txt">数据许可</a></p></article></div>
     <div class="detail-tabs">${chosen ? '<a class="button" href="#sources">全部来源</a>' : '<strong>档案来源</strong>'}</div>
     <div class="collection">${Object.entries(atlas.sources).filter(([id]) => !chosen || chosen === id).map(([id, [title, author, type, date, scope, url]]) =>
       `<article class="card source-card" id="evidence-${id}"><span class="eyeline">${escape(type)}</span><h2>${escape(title)}</h2>
-      <p>${escape(author)} · ${escape(date || "发布日期待考证")}</p><p class="scope">适用范围 ${escape(scope)}<br>最后核验 ${escape(atlas.verified)}</p>
+      <p>${escape(author)} · ${escape(date || "发布日期待考证")}</p><p class="scope">适用范围 ${escape(scope)}<br>档案复核 ${escape(atlas.verified)}</p>
       <a href="${escape(url)}" target="_blank" rel="noopener">查看原始资料 ↗</a></article>`).join("")}</div>`;
 }
 
@@ -361,7 +524,13 @@ function route() {
     const country = type === "country" ? countries.get(raw) : null;
     let continent;
     try { continent = type === "continent" ? decodeURIComponent(raw) : ""; } catch { continent = ""; }
-    selection = { region, iso: region?.iso || country?.iso, continent: region?.continent || country?.continent || continents.find(name => name === continent) };
+    const iso = region?.iso || country?.iso;
+    const nextContinent = region?.continent || country?.continent || continents.find(name => name === continent);
+    if (selection.iso !== iso || selection.continent !== nextContinent) {
+      indexSettings.query = "";
+      indexSettings.kind = "";
+    }
+    selection = { region, iso, continent:nextContinent };
     const same = currentMesh && oldPage === "map" && canvas.dataset.region === region?.id;
     if (!same) currentMesh = null;
     canvas.dataset.region = region?.id || "";

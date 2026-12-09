@@ -1,0 +1,31 @@
+{
+  "sources":{
+    "yunnan-plan":["云南省咖啡产业发展规划 · 主要咖啡产区","云南省农业农村厅","地方农业规划",null,"云南咖啡主产区及气候分型","https://nync.yn.gov.cn/uploadfile/s38/2025/0227/20250227104832417.pdf#page=6"],
+    "yunnan-samples":["云南 4 个地区咖啡品质分析","郭铁英等 · 云南省德宏热带农业科学研究所","研究样本","2019","文山、德宏、普洱、保山部分采集点","https://www.cstcs.org.cn/upload/files/2019/9/13ff1da45fdad4c8.pdf#page=139"],
+    "china-eu-gi":["中欧地理标志协定 · 咖啡","商务部中国知识产权网","官方原产地目录",null,"普洱咖啡与保山小粒咖啡","https://ipr.mofcom.gov.cn/hwwq_2/chn_eu_gi/chn/chn-cat-02-1.8.html"],
+    "baoshan-xinzhai":["保山咖啡新寨村干热河谷生态环境保护与可持续发展案例","地球大数据共享平台 · 全球变化科学研究数据出版系统","研究案例","2021","隆阳区潞江镇新寨村","https://www.geodoi.ac.cn/DOIPaper/HTML/2021139403/202103139405.html"],
+    "baoshan-archive":["保山小粒咖啡档案","保山市人民政府","地方历史档案",null,"保山咖啡栽培与传统处理","https://www.baoshan.gov.cn/info/1032/10232024.htm"],
+    "lujiang-geo":["潞江镇","地理条目 / 维基百科","参考坐标",null,"潞江镇中心点","https://zh.wikipedia.org/wiki/%E6%BD%9E%E6%B1%9F%E9%95%87"],
+    "lincang-geo":["Lincang","GeoNames","地理资料",null,"临沧城镇参考点","https://www.geonames.org/1803590/lincang.html"],
+    "jinghong-geo":["Jinghong","地理条目 / 维基百科","参考坐标",null,"西双版纳州政府位置","https://en.wikipedia.org/wiki/Jinghong"],
+    "xinglong-gi":["兴隆咖啡 · 农产品地理标志记录","国家知识产权局","官方地理标志名录",null,"海南万宁保护范围","https://www.cnipa.gov.cn/module/download/downfile.jsp?classid=0&filename=adf984440b864c4fb48130e9fe7f9c16.pdf#page=111"],
+    "hainan-study":["海南不同产区中粒种咖啡样本研究","云南农业大学学报","研究样本",null,"海南万宁、澄迈等采样产区","https://xb.ynau.edu.cn/jwk_zk/cn/article/pdf/preview/10.12101/j.issn.1004-390X%28n%29.202501021.pdf"],
+    "taiwan-regions":["认识臺灣咖啡","台湾农业主管部门","农业科普",null,"台湾咖啡产区分布","https://kids.moa.gov.tw/theme_data.php?id=176&sub_theme=A01&theme=kids_learning"],
+    "taiwan-harvest":["咖啡 · 南部栽培分布与产期","台湾农业主管部门农粮署南区分署","农业资料",null,"台湾南部辖区","https://srb.afa.gov.tw/index.php?article_id=21658&code=list&flag=detail&ids=3372"],
+    "taiwan-samples":["咖啡豆样品的取样与产区经纬度 · 表 3-11","台湾科学主管部门资料","研究样本",null,"台中新社、嘉义阿里山、云林古坑、南投国姓、屏东三地门","https://www.nusc.gov.tw/share/file/rmc/N3~tSBMKAzm1mu7J5P6DZg__.pdf?v=2024082016#page=34"]
+  },
+  "regions":[
+    {"id":"puer","name":"普洱 · 思茅","en":"Pu’er · Simao","iso":"156","admin":"云南省 · 普洱市思茅区","lat":22.66139,"lon":100.95778,"span":35,"point":"研究表 1 的思茅采集点","intro":"思茅是云南省产业规划列出的咖啡种植区，也是普洱咖啡地理标志涉及的区域。","introSources":["yunnan-plan","china-eu-gi","yunnan-samples"],"facts":{"altitude":["1,088 m，研究表 1 所列思茅采集点。",["yunnan-samples"]],"plant":["当地种植小粒种咖啡。研究概述指出卡蒂姆类在云南广泛栽培，各种植点材料需单独核对。",["yunnan-plan","yunnan-samples"]]}},
+    {"id":"baoshan","name":"保山 · 潞江坝","en":"Baoshan · Lujiangba","iso":"156","admin":"云南省 · 保山市隆阳区","lat":24.95646,"lon":98.83454,"span":46,"point":"潞江镇参考点","intro":"怒江干热河谷形成保山的咖啡种植环境。保山小粒咖啡覆盖隆阳、腾冲、龙陵、昌宁与施甸。","introSources":["china-eu-gi","yunnan-plan","lujiang-geo"],"facts":{"terrain":["怒江河谷及两侧山坡。",["yunnan-plan","baoshan-xinzhai"]],"climate":["云南省产区规划把怒江河谷列为干热型种植环境。",["yunnan-plan"]],"plant":["保山小粒咖啡使用阿拉比卡。",["china-eu-gi"]],"process":["当地历史档案记录了去皮、发酵、清洗与干燥的传统湿法路线。",["baoshan-archive"]]},"methods":["washed"]},
+    {"id":"lincang","name":"临沧","en":"Lincang","iso":"156","admin":"云南省 · 临沧市","lat":23.87972,"lon":100.09455,"span":46,"point":"临沧城镇参考点","intro":"省农业规划列出临翔、云县、凤庆、双江等临沧咖啡种植区。三维图以临沧城镇为参考。","introSources":["yunnan-plan","lincang-geo"],"facts":{"plant":["云南省产区规划将这部分产地列入小粒种栽培区。",["yunnan-plan"]]}},
+    {"id":"dehong","name":"德宏 · 芒市","en":"Dehong · Mangshi","iso":"156","admin":"云南省 · 德宏州芒市","lat":24.40667,"lon":98.64583,"span":35,"point":"研究表 1 的芒市采集点","intro":"德宏的芒市、瑞丽、盈江和陇川在云南省咖啡种植资料中有记录。","introSources":["yunnan-plan","yunnan-samples"],"facts":{"altitude":["1,200 m，研究表 1 所列芒市采集点。",["yunnan-samples"]],"plant":["云南省产业规划将德宏纳入小粒种种植区。",["yunnan-plan"]]}},
+    {"id":"xishuangbanna","name":"西双版纳 · 景洪","en":"Xishuangbanna · Jinghong","iso":"156","admin":"云南省 · 西双版纳州","lat":22.009,"lon":100.797,"span":42,"point":"州政府所在地参考点","intro":"景洪、勐海和勐腊见于云南省产业资料。使用州政府所在地作为区域地图定位。","introSources":["yunnan-plan","jinghong-geo"],"facts":{"plant":["云南省规划将西双版纳列入小粒种种植区。",["yunnan-plan"]]}},
+    {"id":"malipo","name":"文山 · 麻栗坡","en":"Wenshan · Malipo","iso":"156","admin":"云南省 · 文山州麻栗坡县","lat":23.21306,"lon":104.90083,"span":22,"point":"研究表 1 的八布乡采集点","intro":"云南省德宏热带农业科学研究所的比较研究记录了麻栗坡县八布乡和天保乡的样品。","introSources":["yunnan-samples"],"facts":{"altitude":["八布乡采集点 513 m，天保乡采集点 604 m，均为研究采样值。",["yunnan-samples"]]}},
+    {"id":"xinglong","name":"海南 · 兴隆","en":"Hainan · Xinglong","iso":"156","admin":"海南省 · 万宁市","lat":18.84167,"lon":110.28333,"span":55,"point":"地理标志公布的经纬度范围中心","intro":"兴隆咖啡保护范围在海南万宁市。三维视窗使用公布坐标范围的中心点。","introSources":["xinglong-gi","hainan-study"],"facts":{"plant":["海南万宁有中粒种咖啡采样记录。",["hainan-study"]]}},
+    {"id":"alishan","name":"嘉义 · 阿里山","en":"Chiayi · Alishan","iso":"158","admin":"台湾 · 嘉义县","lat":23.44181,"lon":120.69951,"span":24,"point":"研究表 3-11 的阿里山参考点","intro":"阿里山见于台湾高海拔咖啡产区介绍，研究也公布了产区参考坐标。","introSources":["taiwan-regions","taiwan-samples"],"facts":{"plant":["农粮署资料以阿拉比卡说明主要栽培材料，品种清单待核。",["taiwan-harvest"]]},"calendar":[{"stage":"harvest","months":[9,10,11,12,1],"scope":"农粮署南区辖区的主产期参考。","sources":["taiwan-harvest"]}]},
+    {"id":"gukeng","name":"云林 · 古坑","en":"Yunlin · Gukeng","iso":"158","admin":"台湾 · 云林县","lat":23.64677,"lon":120.60099,"span":22,"point":"研究表 3-11 的古坑参考点","intro":"古坑及石壁见于台湾咖啡地带资料，石壁与其他古坑地带处在不同海拔分组。","introSources":["taiwan-regions","taiwan-samples"],"facts":{}},
+    {"id":"guoxing","name":"南投 · 国姓","en":"Nantou · Guoxing","iso":"158","admin":"台湾 · 南投县","lat":24.03457,"lon":120.85258,"span":22,"point":"研究表 3-11 的国姓参考点","intro":"国姓被列为台湾中低海拔咖啡地带，有独立的研究产区参考点。","introSources":["taiwan-regions","taiwan-samples"],"facts":{}},
+    {"id":"sandimen","name":"屏东 · 三地门","en":"Pingtung · Sandimen","iso":"158","admin":"台湾 · 屏东县","lat":22.75638,"lon":120.66466,"span":23,"point":"研究表 3-11 的三地门参考点","intro":"农粮署资料列出三地门的咖啡栽培记录，研究也公布该区的参考坐标。","introSources":["taiwan-harvest","taiwan-samples"],"facts":{},"calendar":[{"stage":"harvest","months":[9,10,11,12,1],"scope":"农粮署南区辖区的主产期参考。","sources":["taiwan-harvest"]}]},
+    {"id":"xinshe","name":"台中 · 新社","en":"Taichung · Xinshe","iso":"158","admin":"台湾 · 台中市","lat":24.22639,"lon":120.80649,"span":19,"point":"研究表 3-11 的新社参考点","intro":"一项咖啡研究的样品名录列有新社及其坐标。","introSources":["taiwan-samples"],"facts":{}}
+  ]
+}

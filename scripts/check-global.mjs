@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { readCatalog } from "../dist/catalog.js";
+
+const dist = new URL("../dist/", import.meta.url);
+const read = p => JSON.parse(readFileSync(new URL(p, dist), "utf8"));
+const { atlas, countries } = await readCatalog(async p => read(p));
+const records = new Map(atlas.regions.map(region => [region.id, region]));
+const varieties = new Map(atlas.varieties.map(item => [item.id, item]));
+const methods = new Map(atlas.methods.map(item => [item.id, item]));
+const sources = new Set(Object.keys(atlas.sources));
+const sourceIndex = new URL("data/grids/", dist);
+const expectedFacts = ["altitude","terrain","climate","soil","shade","plant","process","flavor"];
+
+function checkSources(ids) {
+  for (const id of ids) assert.ok(sources.has(id), `Missing source reference: ${id}`);
+}
+
+assert.equal(records.size, atlas.regions.length, "Duplicate place identifiers");
+assert.equal(varieties.size, atlas.varieties.length, "Duplicate varieties");
+assert.equal(methods.size, atlas.methods.length, "Duplicate processing entries");
+const producing = [...countries.values()].filter(country => country.production > 0);
+assert.equal(producing.length, atlas.coverage.positiveCountries);
+assert.ok(producing.length >= 78 && countries.size >= 85);
+assert.ok(countries.has("184"), "Cook Islands must remain in the index without an administrative polygon");
+assert.ok(!countries.has("159"), "Exclude overlapping FAOSTAT roll-up");
+
+let modelCells = 0;
+const modelRegionCounts = new Map();
+for (const item of atlas.coverage.regions) {
+  modelRegionCounts.set(item.iso, (modelRegionCounts.get(item.iso) || 0) + item.cells);
+}
+for (const file of readdirSync(sourceIndex)) {
+  const iso = file.slice(0, -5);
+  const cells = read(`data/grids/${file}`);
+  assert.equal(cells.length, countries.get(iso).cells, iso);
+  assert.equal(cells.length, modelRegionCounts.get(iso), iso);
+  assert.ok(cells.every(([row, col, a, r]) => Number.isInteger(row) && row >= 0 && row < 2160 &&
+    Number.isInteger(col) && col >= 0 && col < 4320 && Number.isFinite(a) && Number.isFinite(r) && a + r > 0));
+  modelCells += cells.length;
+}
+assert.equal(modelCells + atlas.coverage.unassignedCells, atlas.coverage.totalCells);
+
+for (const place of records.values()) {
+  assert.ok(countries.has(place.iso));
+  if (place.parent) assert.ok(records.has(place.parent));
+  for (const key of expectedFacts) {
+    const [value, ids] = place.facts[key];
+    assert.ok(value.trim() && (ids.length > 0 || /待考证/.test(value)), `${place.id} ${key}`);
+    checkSources(ids);
+  }
+  checkSources([...place.introSources, ...place.geoSources, ...place.calendar.flatMap(item => item.sources)]);
+  assert.ok(place.varieties.every(id => varieties.has(id)) && place.methods.every(id => methods.has(id)), place.id);
+  if (place.kind === "model") {
+    assert.ok(place.cells > 0 && place.arabica >= 0 && place.robusta >= 0);
+    assert.equal(place.facts.flavor[0], "待考证");
+    assert.equal(place.facts.altitude[0], "待考证");
+  }
+  const mesh = read(`data/${place.kind === "archive" ? "" : "meshes/"}terrain-${place.id}.json`);
+  const [west, south, east, north] = mesh.bounds;
+  assert.ok(south < north && west < east && mesh.span === place.span, place.id);
+  assert.ok(Math.abs((west + east) / 2 - place.lon) < 1e-8 && Math.abs((south + north) / 2 - place.lat) < 1e-8, place.id);
+  assert.equal(mesh.meters.length, mesh.size ** 2, place.id);
+  assert.ok(mesh.meters.every(value => Number.isInteger(value) && value > -12000 && value < 9000), place.id);
+  assert.equal(mesh.min, Math.min(...mesh.meters), place.id);
+  assert.equal(mesh.max, Math.max(...mesh.meters), place.id);
+}
+
+for (const iso of atlas.shapeCountries) {
+  for (const shape of read(`data/origin-shapes/${iso}.json`)) {
+    assert.equal(records.get(shape.id).iso, iso);
+    assert.ok(["official", "administrative"].includes(shape.precision));
+    checkSources([shape.source]);
+    assert.ok(shape.polygons.flat().every(ring => ring.length >= 4 &&
+      ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]), shape.id);
+  }
+}
+const groups = new Set(atlas.processGroups.map(group => group.id));
+assert.ok(methods.size >= 30 && groups.size === 5 && varieties.size >= 100);
+for (const method of methods.values()) {
+  assert.ok(groups.has(method.group) && method.steps.includes(" → ") && method.record);
+  assert.ok((method.base || []).every(id => id !== method.id && methods.has(id)));
+  assert.ok(method.sources.length);
+  checkSources(method.sources);
+}
+for (const variety of varieties.values()) checkSources(variety.sources);
+assert.equal(methods.get("wet-hulled").aliases.includes("印尼湿刨"), true);
+assert.equal(varieties.get("wcr-bp-534").species, "robusta");
+assert.ok(records.has("puer") && records.has("alishan") && records.has("origin-cerrado-mineiro"));
+const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "processes", "variety-index", "world"];
+const initialSize = initialAssets.reduce((bytes, name) => bytes + readFileSync(new URL(`data/${name}.json`, dist)).length, 0);
+assert.ok(initialSize < 740_000, `Initial JSON payload exceeded 740 kB: ${initialSize}`);
+console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes, ${varieties.size} variety records; initial JSON ${initialSize} bytes.`);
