@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { matchesKind, readCatalog } from "../dist/catalog.js";
+import { gzipSync } from "node:zlib";
+import { matchesKind, readCatalog, readLotRegister } from "../dist/catalog.js";
 
 const dist = new URL("../dist/", import.meta.url);
 const read = p => JSON.parse(readFileSync(new URL(p, dist), "utf8"));
@@ -112,22 +113,59 @@ assert.deepEqual(records.get("origin-turrialba").calendar.filter(item => item.st
   [[7,8,9,10,11,12,1], [6,7,8,9,10,11,12,1,2]]);
 assert.deepEqual(records.get("origin-cerrado-mineiro").designations.map(item => item.name.split(" · ").at(-1)), ["IP", "DO"]);
 
-const lots = read("data/lot-register.json");
+const lots = await readLotRegister(async p => read(p), atlas.lotEditions);
 assert.equal(new Set(lots.map(lot => lot.id)).size, lots.length, "Duplicate lot identifiers");
 const anacafe = lots.filter(lot => lot.source === "anacafe-regional-lots");
+const coe = lots.filter(lot => lot.source.startsWith("coe-"));
 assert.equal(anacafe.length, 161);
 assert.equal(anacafe.filter(lot => lot.process).length, 86);
 for (const lot of lots) {
-  assert.ok(countries.has(lot.iso) && lot.farm && lot.locality && lot.variety && lot.category && lot.group, lot.id);
-  assert.ok(Number.isInteger(lot.rank) && lot.rank > 0, lot.id);
+  assert.ok(countries.has(lot.iso) && (lot.farm || lot.producer) && lot.group && lot.year, lot.id);
   checkSources([lot.source]);
-  if (lot.process) assert.ok(methods.has(lot.process) && lot.processLabel, lot.id);
-  if (lot.origin) assert.ok(records.get(lot.origin)?.iso === lot.iso && records.get(lot.origin)?.lotSource === lot.source, lot.id);
-  if (lot.group.startsWith("Anacafé 行政赛区")) assert.equal(lot.origin, undefined, lot.id);
+  if (lot.processes?.length) assert.ok(lot.processes.every(id => methods.has(id)) && lot.processLabel, lot.id);
+  if (lot.origin) assert.equal(records.get(lot.origin)?.iso, lot.iso, lot.id);
+  if (lot.score != null) assert.ok(lot.score > 0 && lot.score <= 100, lot.id);
+  if (lot.rankLabel) assert.match(lot.rankLabel, /^\d+[A-C]?$/, lot.id);
+  if (lot.source === "anacafe-regional-lots") {
+    assert.ok(lot.farm && lot.locality && lot.variety && lot.category && lot.rankLabel, lot.id);
+    if (lot.group.startsWith("Anacafé 行政赛区")) assert.equal(lot.origin, undefined, lot.id);
+  }
 }
 const aurora = anacafe.filter(lot => lot.farm === "Aurora" && lot.variety === "Geisha");
 assert.deepEqual([...new Set(aurora.map(lot => lot.process))].sort(), ["honey", "natural", "washed"]);
-const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "processes", "variety-index", "world"];
+const editionCounts = new Map();
+const originLotCounts = new Map();
+const processLotCounts = new Map();
+for (const lot of coe) {
+  editionCounts.set(lot.source, (editionCounts.get(lot.source) || 0) + 1);
+  if (lot.origin) originLotCounts.set(lot.origin, (originLotCounts.get(lot.origin) || 0) + 1);
+  for (const method of lot.processes || []) processLotCounts.set(method, (processLotCounts.get(method) || 0) + 1);
+}
+assert.ok(coe.length >= 6700 && editionCounts.size >= 223 && atlas.lotCountries.size >= 17);
+assert.equal(editionCounts.size, Object.keys(atlas.lotEditions).length);
+assert.deepEqual(Object.fromEntries(originLotCounts), atlas.lotOrigins);
+assert.deepEqual(Object.fromEntries(processLotCounts), atlas.lotProcesses);
+for (const [source, edition] of Object.entries(atlas.lotEditions)) {
+  assert.equal(edition.count, editionCounts.get(source));
+  assert.ok(countries.has(edition.iso));
+  assert.match(edition.url, /^https:\/\/(?:allianceforcoffeeexcellence|cupofexcellence)\.org\//);
+  assert.equal(atlas.sources[source].at(-1), edition.url);
+}
+const thaiSplit = coe.filter(lot => lot.source === "coe-thailand-2026" && lot.farm === "Coffee De Hmong Bio Farm");
+assert.deepEqual(thaiSplit.map(lot => lot.rankLabel).slice(0, 2), ["1A", "1B"]);
+assert.ok(thaiSplit.slice(0, 2).every(lot => lot.score === 90.5 && lot.processes[0] === "honey"));
+const aguaLimpa = coe.find(lot => lot.source === "coe-brazil-2025" && lot.farm === "Fazenda Agua Limpa");
+assert.ok(aguaLimpa?.score === 91.37 && aguaLimpa.origin === "origin-cerrado-mineiro");
+assert.ok(coe.some(lot => lot.source === "coe-brazil-2024" && lot.processes?.includes("anaerobic")));
+assert.ok(coe.some(lot => lot.source === "coe-brazil-2020" && lot.auctionOnly && !lot.processLabel));
+const alterosa = coe.find(lot => lot.source === "coe-brazil-1999-pulped-naturals" && lot.farm === "Alterosa");
+assert.ok(alterosa?.rankLabel === "1" && alterosa.score == null && !alterosa.locality);
+assert.ok(coe.some(lot => lot.iso === "646" && lot.year === "2008"));
+assert.ok(coe.some(lot => lot.iso === "108" && lot.year === "2019" && lot.farm === "GATUKUZA"));
+const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "coe-editions", "processes", "variety-index", "world"];
 const initialSize = initialAssets.reduce((bytes, name) => bytes + readFileSync(new URL(`data/${name}.json`, dist)).length, 0);
 assert.ok(initialSize < 740_000, `Initial JSON payload exceeded 740 kB: ${initialSize}`);
-console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes, ${varieties.size} varieties, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records; initial JSON ${initialSize} bytes.`);
+const lotCompressed = ["lot-register", "coe-lots"].reduce((bytes, name) =>
+  bytes + gzipSync(readFileSync(new URL(`data/${name}.json`, dist))).length, 0);
+assert.ok(lotCompressed < 260_000, `On-demand competition data exceeded 260 kB gzip: ${lotCompressed}`);
+console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes, ${varieties.size} varieties, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records across ${editionCounts.size + 1} editions; initial JSON ${initialSize} bytes, optional lot data ${lotCompressed} gzip bytes.`);

@@ -36,5 +36,8 @@ Terrarium tile values have been decoded and sampled into geographic meshes.
 GeoNames (https://www.geonames.org/), CC BY 4.0, supplied reference coordinates for
 selected new origins. The individually linked coordinates locate the terrain window.
 The primary dossiers and competition index link directly to the institutional publications.
+Cup of Excellence batches are derived from factual fields in the public results archive.
+https://allianceforcoffeeexcellence.org/competition-auction-results/
+The edition index retains the host and URL for every imported table.
 
 Each photograph retains its credits and license on the displayed figure.

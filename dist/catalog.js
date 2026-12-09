@@ -26,9 +26,10 @@ export const matchesKind = (region, kind) => !kind || region.kind === kind ||
   (kind === "origin" && region.kind === "archive") || (kind === "primary" && Boolean(region.dossier));
 
 export async function readCatalog(load) {
-  const [detail, coverage, imports, editorial, primary, processing, varietyIndex, topology] = await Promise.all([
+  const [detail, coverage, imports, editorial, primary, coe, processing, varietyIndex, topology] = await Promise.all([
     load("./data/atlas.json"), load("./data/coverage.json"), load("./data/open-origins.json"), load("./data/editorial-origins.json"),
-    load("./data/primary-dossiers.json"), load("./data/processes.json"), load("./data/variety-index.json"), load("./data/world.json"),
+    load("./data/primary-dossiers.json"), load("./data/coe-editions.json"), load("./data/processes.json"),
+    load("./data/variety-index.json"), load("./data/world.json"),
   ]);
   const curatedVarieties = new Map(detail.varieties.map(item => [item.id, { ...item, species:"arabica" }]));
   const varietySources = {};
@@ -96,11 +97,32 @@ export async function readCatalog(load) {
     country.position = [region.lon, region.lat];
   }
   const countries = new Map([...allCountries].filter(([, country]) => country.regions || country.production));
-  const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...primary.sources, ...processing.sources, ...varietySources };
+  const competitionSources = Object.fromEntries(Object.entries(coe.editions).map(([id, edition]) => [id, [
+    `${edition.title} · Cup of Excellence`, "Alliance for Coffee Excellence", "公开竞赛或拍卖记录",
+    edition.year, "主办方分组结果。字段以该届公开表为准。", edition.url,
+  ]]));
+  const lotCountries = new Set(Object.values(coe.editions).map(edition => edition.iso));
+  const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...primary.sources,
+    ...processing.sources, ...varietySources, ...competitionSources };
   return {
     atlas: { ...detail, regions, sources, methods: processing.methods, processGroups: processing.groups,
-      varieties: [...curatedVarieties.values()], shapeCountries: new Set(imports.shapeCountries), coverage },
+      varieties: [...curatedVarieties.values()], shapeCountries: new Set(imports.shapeCountries), coverage,
+      lotEditions: coe.editions, lotOrigins: coe.originCounts, lotProcesses: coe.processCounts, lotCountries },
     countries,
     topology,
   };
+}
+
+export async function readLotRegister(load, editions) {
+  const [regional, coe] = await Promise.all([load("./data/lot-register.json"), load("./data/coe-lots.json")]);
+  const national = Object.entries(coe.editions).flatMap(([source, rows]) => {
+    const { iso, year } = editions[source];
+    return rows.map(row => {
+      const lot = Object.fromEntries(row.map((value, i) => [coe.fields[i], value]));
+      return { ...lot, id:`${source}-${lot.id}`, iso, year, source };
+    });
+  });
+  return national.concat(regional.map(lot => ({
+    ...lot, rankLabel: String(lot.rank), processes: lot.process ? [lot.process] : [],
+  })));
 }

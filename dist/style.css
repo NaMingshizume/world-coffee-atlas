@@ -94,6 +94,8 @@ h1,h2,h3,p { margin:0; }
 .production { color:var(--muted); font-size:12px; margin-block:8px; }
 .production strong { color:var(--ink); }
 .production a { color:var(--accent); margin-left:3px; }
+.country-lots { align-self:flex-start; margin-top:3px; color:var(--accent); font-size:12px; }
+.country-lots:hover { text-decoration:underline; text-underline-offset:3px; }
 .rail-list { margin-top:12px; }
 .rail-search { display:flex; align-items:center; gap:6px; border:1px solid #c5ccbe; background:#fffdf6; border-radius:4px; padding:2px 8px; margin-top:12px; }
 .rail-search span { font-size:25px; color:var(--accent); line-height:1; }
@@ -217,8 +219,11 @@ thead th { background:#eeeee3; }
 .lot-scope span { color:#d5e0d0; }
 .lot-scope .button { background:#38594a; border-color:#698372; color:inherit; }
 .lot-scope .button:hover { background:#50705e; }
-.lot-tools { margin-bottom:7px; }
-#lot-search { flex:0 1 270px; }
+.lot-tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:9px; }
+.lot-tools label { display:grid; gap:4px; min-width:0; color:var(--muted); font-size:12px; font-weight:600; }
+.lot-tools label { flex:1 1 152px; }
+.lot-tools label:first-child { flex:1.9 1 215px; }
+.lot-tools input,.lot-tools select { width:100%; min-width:0; padding:7px 9px; border:1px solid #bdc3b6; border-radius:3px; background:var(--light); color:var(--ink); font-size:14px; }
 #lot-count { margin-bottom:10px; }
 #lot-more { margin-top:14px; }
 .lot-list { border-top:1px solid #bdc9b9; }
@@ -230,9 +235,13 @@ thead th { background:#eeeee3; }
 .lot-map,.lot-related { color:var(--fern); font-weight:600; }
 .lot-related { display:inline-block; font-size:12px; margin-top:6px; }
 .lot-label { display:block; font-size:11px; color:var(--muted); margin:0 0 2px; }
-.lot-variety { font-weight:600; margin-bottom:3px; }
+.lot-variety { display:inline-block; font-weight:600; margin-bottom:3px; }
+.lot-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
 .lot-process { color:var(--fern); padding-block:1px; }
 .lot-map { font-size:13px; }
+.lot-edition { text-decoration:underline; text-underline-offset:3px; }
+.lot-score { color:var(--fern); font:700 25px/1.2 var(--serif); margin-bottom:3px; }
+.lot-score span { font:600 11px var(--sans); }
 .error-box { padding:18px; background:#f8e8dd; color:#65321f; }
 @media(max-width:1050px) {
   .shell { width:calc(100% - 60px); }
@@ -268,11 +277,12 @@ thead th { background:#eeeee3; }
   .process-banner { grid-template-columns:1fr; gap:12px; }
   .lot-row { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); padding:13px; border-inline:1px solid var(--line); }
   .lot-scope { padding:12px 14px; }
+  .lot-tools label { flex:1 1 0; }
+  .lot-tools label:first-child { flex:1 0 100%; }
 }
 @media(max-width:420px) {
   .detail-body { grid-template-columns:1fr; }
   .mapfoot { font-size:9px; }
   .hero h1 { font-size:30px; }
-  #lot-search { min-width:0; flex:1 1 calc(100% - 70px); }
   .lot-row { column-gap:12px; }
 }

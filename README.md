@@ -14,7 +14,9 @@ py -3.12 -m http.server 8043 --bind 127.0.0.1 --directory dist
 
 深度档案、品种关系与批次对照存放在 `dist/data/atlas.json`，结构见同目录的 `atlas.schema.json`。手工增加的具名产区在 `editorial-origins.json`，处理法的分组与内容在 `processes.json`。地区使用固定 ID，局部视窗通过 `parent` 指向所属产区。未知字段保留待考证标记，已交叉验证的字段同时记录佐证说明。
 
-`primary-dossiers.json` 以产区 ID 关联机构资料、登记名称和采收记录。同阶段可以保留多个采收范围，每条各带来源。`lot-register.json` 在打开批次档案时读取。当前收录 Anacafé 2020–2021 区域竞赛结果，各行保留原始称谓、赛事分组与分组名次。可用 `py -3.12 scripts/import-anacafe-lots.py <原始HTML文件>` 重建。
+`primary-dossiers.json` 以产区 ID 关联机构资料、登记名称和采收记录。同阶段可以保留多个采收范围，每条各带来源。批次页按需读取 `lot-register.json` 和 `coe-lots.json`，来源与届次索引在 `coe-editions.json`。档案保留 Anacafé 与 Cup of Excellence 的原始称谓、赛事分组、分数和分包编号。仅在来源给出可对照产区名时关联具名产区。公开拍卖表缺失的字段保留为空。
+
+可用 `py -3.12 scripts/import-anacafe-lots.py <原始HTML文件>` 重建 Anacafé 数据。安装 lxml 后运行 `py -3.12 scripts/import-coe-lots.py <本地快照目录> --refresh`，从主办方索引下载缺少的届次快照并重建 Cup of Excellence 数据。省略 `--refresh` 时使用本地快照，`--from-year` 可限定下载届次。
 
 全球地图的 `coverage.json` 用 FAOSTAT 产量和 MapSPAM 模型数据生成。`grids/` 以 ISO 数字代码保存模型单元，只有进入国家或地区后才读取对应文件。模型网格表达栽培面积估计，具名产区的轮廓和参考点保留来源精度。稍后可按国家补充品种、季节、栽培和批次原始证据。
 
