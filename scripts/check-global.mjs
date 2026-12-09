@@ -55,6 +55,10 @@ for (const place of records.values()) {
     assert.ok(value.trim() && (ids.length > 0 || /待考证/.test(value)), `${place.id} ${key}`);
     checkSources(ids);
   }
+  for (const [key, fact] of Object.entries(place.facts)) {
+    assert.ok([...expectedFacts, "cultivation", "sunshine", "harvest"].includes(key), `Unrendered fact: ${place.id} ${key}`);
+    checkSources(fact[1]);
+  }
   checkSources([...place.introSources, ...place.geoSources, ...place.calendar.flatMap(item => item.sources)]);
   for (const entry of place.calendar) {
     assert.ok(entry.scope && entry.sources.length > 0 && entry.months.length > 0, place.id);

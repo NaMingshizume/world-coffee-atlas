@@ -24,6 +24,8 @@
     "caturra": {"form":"cultivar","origin":"1915 至 1918 年间在巴西米纳斯吉拉斯州发现的波旁矮生自然突变，也称 Nanico；巴西坎皮纳斯农艺研究所（IAC）自 1937 年起选育。卡杜拉、帕卡斯与维拉萨奇是三条不同产地的波旁矮生选系，不是同一品种的三种叫法。WCR 都记录为绿色嫩叶与紧凑株型，不能仅凭这两项区分。育种用途也不同：卡杜拉用于卡杜艾，帕卡斯用于帕卡马拉，维拉萨奇用于萨奇姆。","sources":["reference-caturra","reference-wcr-pacas","reference-wcr-villa-sarchi"]},
     "sl28": {"form":"line","origin":"1935 年从坦噶尼喀抗旱材料（Tanganyika Drought Resistant）中选出单株，遗传检测支持波旁相关背景，但它不是波旁品种本身。与同属高株、大粒的 SL34 相比，WCR 记载 SL28 嫩叶尖为绿色、产量潜力低；SL34 为深铜色、中等产量潜力。两者都容易染上叶锈病和咖啡浆果病；叶尖颜色可辅助田间区分，不能单独认证品种。","sources":["reference-wcr-sl28","reference-wcr-sl34"]},
     "sl34": {"form":"line","origin":"肯尼亚斯科特农业实验室从卡贝特（Kabete）的 Loresho 庄园选出单株，原树标签是法国传教士咖啡（French Mission）。历史上这个名字常与波旁相联，但 WCR 的遗传检测支持 SL34 与铁皮卡相关，不能把标签当成已知亲本，也不能把 SL34 等同铁皮卡。相较 SL28，WCR 记载 SL34 嫩叶尖为深铜色而非绿色、产量潜力为中等而非低；这是目录对照，不是对单株或当地收成的保证。","sources":["reference-wcr-sl34","reference-wcr-sl28"]},
+    "wcr-bourbon-mayaguez-71": {"form":"line","group":"bourbon-group","origin":"WCR 记载，Bourbon Mayaguez 群体据称由中美洲经波多黎各 Mayaguez 的 USDA 种质库转运，1930 年代进入刚果民主共和国 Mulungu，约 1950 年代初引入卢旺达；在东非引种群体中选出母树系 BM71。它与 BM139 是不同选系，农艺表现相近。","sources": ["reference-wcr-bourbon-mayaguez-71","reference-wcr-bourbon-mayaguez-139"]},
+    "wcr-bourbon-mayaguez-139": {"form":"line","group":"bourbon-group","origin":"WCR 记载，Bourbon Mayaguez 群体据称由中美洲经波多黎各 Mayaguez 的 USDA 种质库转运，1930 年代进入刚果民主共和国 Mulungu，约 1950 年代初引入卢旺达；在东非引种群体中选出母树系 BM139。它与 BM71 是不同选系，农艺表现相近。","sources": ["reference-wcr-bourbon-mayaguez-71","reference-wcr-bourbon-mayaguez-139"]},
     "ruiru11": {"form":"composite","origin":"肯尼亚 1985 年发布的紧凑型复合 F1 杂交品种。以卡蒂姆（Catimor）系为母本，将复杂杂交父系授粉于母株，混合不同组合的 F1 种子供种。父系祖代包括 SL28、K7、N39 和鲁梅苏丹等。这里的“复合”指多组同代杂交种子，并非一个固定克隆。"},
     "gesha": {"form":"material","origin":"埃塞俄比亚种质，经东非和中美洲收藏引种系统传入巴拿马。WCR 品种条目对应流传的 T2722 材料。"},
     "castillo": {"form":"composite","group":"other-introgression","origin":"Cenicafé 从卡杜拉与东帝汶杂交种 CIFC 1343 的后代经连续世代选择，并混合多个 F5 系构成；它是复合品种，不是单一克隆。阅读包装时，通用品种（Castillo General）、早期区域版（Castillo Regionales），以及后来面向北区、中区、南区的分区版（Castillo Zonales）不能只凭 Castillo 一词互相代替。Cenicafé 的推广手册列出的三个分区版均由 11 个后代系组成；同一份手册把 8 个后代系组成的 Cenicafé 1 单列为另一品种。","source":"cenicafe-castillo-zones","traits":{"stature":"Dwarf/Compact","rust":"Resistant breeding lines"}},
@@ -110,6 +112,8 @@
     {"from":["bourbon"],"to":"caturra","type":"mutation","source":"reference-caturra"},
     {"from":["bourbon"],"to":"wcr-pacas","type":"mutation","source":"reference-wcr-pacas"},
     {"from":["bourbon"],"to":"wcr-villa-sarchi","type":"mutation","source":"reference-wcr-villa-sarchi"},
+    {"from": ["bourbon"],"to":"wcr-bourbon-mayaguez-71","type":"ancestor","source":"reference-wcr-bourbon-mayaguez-71"},
+    {"from": ["bourbon"],"to":"wcr-bourbon-mayaguez-139","type":"ancestor","source":"reference-wcr-bourbon-mayaguez-139"},
     {"from":["typica"],"to":"wcr-maragogipe","type":"mutation","source":"reference-wcr-maragogipe"},
     {"from":["typica"],"to":"wcr-pache","type":"mutation","source":"reference-wcr-pache"},
     {"from":["typica","bourbon"],"to":"wcr-mundo-novo","type":"cross","source":"reference-wcr-mundo-novo"},
@@ -162,6 +166,7 @@
     {"name":"Mibirizi 与 Harar Rwanda：同一站点，两条引种记录","ids":["wcr-mibirizi","wcr-harar-rwanda"]},
     {"name":"铁皮卡、波旁与卡杜拉","ids":["typica","bourbon","caturra"]},
     {"name":"波旁三条矮生选系：卡杜拉、帕卡斯、维拉萨奇","ids":["caturra","wcr-pacas","wcr-villa-sarchi"]},
+    {"name":"卢旺达与布隆迪的波旁 Mayaguez 选系","ids": ["bourbon","wcr-bourbon-mayaguez-71","wcr-bourbon-mayaguez-139"]},
     {"name":"SL28、SL34 与巴蒂安","ids":["sl28","sl34","wcr-batian"]},
     {"name":"鲁伊鲁 11 与巴蒂安：复合 F1 对照三条纯系","ids":["ruiru11","wcr-batian"]},
     {"name":"瑰夏名称对照","ids":["gesha","ethiopia-gesha-name"]},
@@ -222,6 +227,8 @@
     "reference-wcr-pacamara": ["Pacamara · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"帕卡斯 × 马拉戈吉佩谱系、不完全系谱选择、群体不整齐及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/pacamara"],
     "reference-wcr-iapar-59": ["IAPAR 59 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"东帝汶杂交种 832/2 × Villa Sarchi 谱系、IAPAR 系谱选择及目录性状","https://varieties.worldcoffeeresearch.org/varieties/iapar-59"],
     "reference-wcr-sln-6": ["Sln.6 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"肯特 × C. canephora S.274 及回交历史、田间叶锈耐受与 RAB C15 的来源关系","https://varieties.worldcoffeeresearch.org/varieties/sln-6"],
-    "reference-wcr-rab-c15": ["RAB C15 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"Sln.6 选择来源、2015 年卢旺达发布史及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/rab-c15"]
+    "reference-wcr-rab-c15": ["RAB C15 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"Sln.6 选择来源、2015 年卢旺达发布史及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/rab-c15"],
+    "reference-wcr-bourbon-mayaguez-71": ["Bourbon Mayaguez 71 品种条目 · Bourbon Mayaguez 71","世界咖啡研究组织（WCR）","研究机构品种目录",null,"Mayaguez 至 Mulungu、卢旺达的引种历史，母树选择、波旁相关背景及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/bourbon-mayaguez-71"],
+    "reference-wcr-bourbon-mayaguez-139": ["Bourbon Mayaguez 139 品种条目 · Bourbon Mayaguez 139","世界咖啡研究组织（WCR）","研究机构品种目录",null,"Mayaguez 至 Mulungu、卢旺达的引种历史，母树选择、波旁相关背景及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/bourbon-mayaguez-139"]
   }
 }

@@ -10,12 +10,12 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 const safePath = part => encodeURIComponent(part);
 const facts = {
   altitude: "种植海拔", terrain: "地形", climate: "气候", soil: "土壤与地质",
-  shade: "遮荫与栽培", plant: "物种与品种", process: "当地处理", flavor: "风味证据",
+  shade: "遮荫与栽培", cultivation: "栽培与采收", sunshine: "日照", harvest: "采收", plant: "物种与品种", process: "当地处理", flavor: "风味证据",
 };
 const groups = {
-  land: ["土地", ["altitude", "terrain", "climate", "soil", "shade"]],
+  land: ["土地", ["altitude", "terrain", "climate", "sunshine", "soil", "shade", "cultivation"]],
   plant: ["植物", ["plant"]],
-  people: ["人和加工", ["process"]],
+  people: ["人和加工", ["harvest", "process"]],
   cup: ["杯中表现", ["flavor"]],
 };
 const stages = { bloom:"开花", development:"果实发育", harvest:"采收", processing:"加工", export:"出口" };
@@ -316,7 +316,7 @@ function renderDossier() {
     <span class="note">${escape(region.admin)}${region.adminOriginal && region.adminOriginal !== region.admin ? ` · ${escape(region.adminOriginal)}` : ""}</span></div>
     <div class="detail-tabs" role="group" aria-label="档案分类">${Object.entries(groups).map(([key, [label]]) =>
       `<button class="tab" type="button" aria-pressed="${tab === key}" data-tab="${key}">${label}</button>`).join("")}</div>
-    <div class="detail-body">${groups[tab][1].map(key => detailFact(region, key)).join("")}
+    <div class="detail-body">${groups[tab][1].filter(key => region.facts[key]).map(key => detailFact(region, key)).join("")}
       ${tab === "land" ? `<article class="fact"><div class="confidence">有来源</div><h3>地理参考点</h3><p>${coordinates(region)} · ${escape(region.point)}</p>${evidence(region.geoSources)}</article>` : ""}
       ${tab === "land" && region.nameNote ? `<article class="fact"><h3>名称与范围</h3><p>${escape(region.nameNote)}</p>${evidence(region.nameSources)}</article>` : ""}
       ${linked.length ? `<article class="fact"><h3>相关档案</h3><div class="citations">${linked.map(([name, href]) =>
