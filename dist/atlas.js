@@ -356,7 +356,7 @@ const empty = message => `<p class="fact">${message}</p>`;
 
 const varietyForms = {
   landrace:"地方群体", traditional:"传统栽培群", cultivar:"栽培品种", line:"选系", material:"育种或种质材料",
-  composite:"复合品种", f1:"一代杂交种", clone:"无性系", polyclonal:"多无性系品种", "local-name":"地方称谓",
+  composite:"复合品种", f1:"一代杂交种", clone:"无性系", polyclonal:"多无性系品种", genotype:"基因型材料", "local-name":"地方称谓",
   unknown:"材料类型待核",
 };
 const varietyTraits = {
