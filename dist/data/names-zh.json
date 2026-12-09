@@ -52,7 +52,7 @@
     "origin-san-marcos":{"name":"圣马科斯"},
     "origin-risaralda":{"name":"里萨拉尔达"},
     "origin-caldas":{"name":"卡尔达斯"},
-    "origin-sidama":{"name":"西达摩","en":"Sidamo / Sidama","aliases":["西达马","西达玛","希达马","Sidamo","Sidama"],"note":"中文咖啡行业常用西达摩（Sidamo）。Sidama 是现行州名常用拼写。历史省名、咖啡贸易称谓与现行州界适用范围各异，查看批次时以实际产地记录为准。","sources":["sidamo-trade","sidama-state","sidamo-cn"]},
+    "origin-sidama":{"name":"西达摩","en":"Sidamo / Sidama","aliases":["西达马","西达玛","希达马","Sidamo","Sidama"],"note":"读豆袋时，西达摩（Sidamo）常是咖啡贸易称谓，也是埃塞精品咖啡商标计划采用的名称。读行政地图时，Sidama 指现行西达马州：原为南方民族、部族和人民州下的西达马区，2019 年举行设州公投，2021 年举行正式成立仪式。历史省名、商品名与现行州界不能互相代替；追溯一只豆时以出口或处理站记录中的具体地名为准。","sources":["sidamo-trade","sidama-state","sidamo-cn"]},
     "origin-harrar":{"name":"哈拉尔","aliases":["哈拉","Harar","Harrar"],"note":"哈拉、哈拉尔都是常见译法。Harrar 是咖啡贸易中可见的拼写，行政地名也常写作 Harar。","sources":["sidamo-trade"]},
     "yirgacheffe":{"aliases":["耶加雪夫","耶加雪菲","Yirgachefe","Yirgacheffe"]},
     "origin-guji":{"aliases":["古吉","古芝","Guji"]},
