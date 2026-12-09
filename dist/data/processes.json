@@ -72,7 +72,8 @@
     "california-processes":["咖啡与发酵项目 · Our Coffees","Fazenda California","庄园官方工艺介绍",null,"庄园列出非洲式发酵、不同产区式发酵、控制酵母发酵、双重发酵及去皮日晒、整果日晒、水洗；未提供对应批次参数。","https://www.californiacoffeeestates.com.br/ourcoffees"],
     "yedido-processes":["Yedido 处理站 · Processing Methods","Daye Bensa Coffee","生产者／处理站第一手资料",null,"生产者官网列示 Yedido 站的水洗、厌氧和蜜处理路线，并给出对应的发酵及干燥时长。","https://www.dayebensacoffee.com/yedido"],
     "la-suiza-anaerobic":["La Suiza 厌氧全水洗 · La Suiza Anaerobic FW","Sucafina","生豆供应商生产者档案",null,"供应商记录 Finca La Suiza、生产者 Héctor Zúñiga 及该款咖啡的厌氧发酵／全水洗标签；没有披露时长、温度或槽体细节。","https://sucafina.com/apac/offerings/la-suiza-anaerobic-fw"],
-    "basankhan-washed":["Basankhan Estate 水洗处理","Blue Tokai Coffee Roasters","采购方庄园档案",null,"档案记载鲜果分选清洗、去皮、浸水 12 小时后晒干，并说明庄园采用重复清洗及多种晒干方式。","https://bluetokaicoffee.com/pages/basankhan-estate"]
+    "basankhan-washed":["Basankhan Estate 水洗处理","Blue Tokai Coffee Roasters","采购方庄园档案",null,"档案记载鲜果分选清洗、去皮、浸水 12 小时后晒干，并说明庄园采用重复清洗及多种晒干方式。","https://bluetokaicoffee.com/pages/basankhan-estate"],
+    "india-monsooned-board":["印度季风咖啡 · Speciality Coffee","印度咖啡委员会（Coffee Board of India）","产地官方工艺说明",null,"印度西海岸 curing works 的季风风渍条件、季节、铺料、通风、翻拌与袋装管理","https://coffeeboard.gov.in/Specialitycoffee.aspx"]
   },
   "methods":[
     {"id":"pectinase","name":"果胶酶辅助去胶","en":"Enzymatic Demucilaging / Pectinase","group":"prep","kind":"layer","base":["washed","ecomill"],"aliases":["酶法水洗","果胶酶去胶","酶解果胶"],"steps":"鲜果与分选 → 去皮 → 经注明的酶处理分解果胶 → 清洗 → 带羊皮层干燥 → 干磨生豆","body":"利用果胶分解酶辅助去胶。配方、适用条件和效果须对应具体研究或生产记录。","record":"酶来源、施加阶段、评估去胶的方法及后续清洗。","sources":["pectinase-study","cenicafe-eco"]},

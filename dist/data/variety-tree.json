@@ -69,7 +69,9 @@
     "wcr-ipr-107": {"form":"line","group":"sarchimor","origin":"巴西巴拉那州选育，亲本为 IAPAR 59 × Mundo Novo；育种项目自 1982 年开展，2010 年发布。WCR 记载该系在国际多点试验中表现出高叶锈抗性，田间表现会受锈菌群及环境影响。","source":"reference-wcr-ipr-107"},
     "wcr-limani": {"form":"cultivar","group":"sarchimor","origin":"东帝汶杂交种 832/2 × Villa Sarchi 后代，经波多黎各农业试验站系谱选择，1994 年发布。WCR 提醒原始发布材料的遗传可追溯性有限，现以 Limani 名称流通的植株未必与原始参考材料一致。","source":"reference-wcr-limani"},
     "wcr-paraiso": {"form":"cultivar","group":"sarchimor","origin":"巴西 EPAMIG 与维索萨联邦大学选育；WCR 记载其谱系为 Catuaí Amarelo IAC 30 × 抗锈东帝汶杂交种 UFV 445-46，2008 年引入哥斯达黎加。","source":"reference-wcr-paraiso"},
-    "wcr-s4808": {"form":"line","group":"other-introgression","origin":"印度中央咖啡研究所的进阶育种材料，来自 Catuaí × 东帝汶杂交种后代，当前仍属试验材料，WCR 记载尚未商业发布。","source":"reference-wcr-s4808"}
+    "wcr-s4808": {"form":"line","group":"other-introgression","origin":"印度中央咖啡研究所的进阶育种材料，来自 Catuaí × 东帝汶杂交种后代，当前仍属试验材料，WCR 记载尚未商业发布。","source":"reference-wcr-s4808"},
+    "wcr-sl14": {"form":"line","origin":"肯尼亚斯科特农业实验室于 1936 年从标记为 Drought Resistant II 的单株选出。该材料于 1933 年在 Kabete 建苗，历史亲本记录已失；WCR 指遗传检测支持铁皮卡相关背景，具耐旱、耐冷特征。","source":"reference-wcr-sl14"},
+    "wcr-k7": {"form":"line","origin":"肯尼亚于 1936 年发布，R.H. Walker 从 French Mission 群体经五代选择；WCR 将其列为波旁相关，并记载其用于肯尼亚和坦桑尼亚育种。","source":"reference-wcr-k7"}
   },
   "additions": [
     {"id":"timor-hybrid","name":"东帝汶杂交种","en":"Timor Hybrid / Híbrido de Timor","species":"arabica","group":"other-introgression","form":"material","origin":"在东帝汶发现的自然杂交材料，带有 C. arabica 与 C. canephora 的遗传背景。具体育种记录通常区分材料编号。","sources":["timor-history"]},
@@ -108,8 +110,8 @@
     {"from":["timor-832-1","caturra","wcr-pacamara"],"to":"wcr-anacafe-14","type":"ancestor","source":"reference-wcr-anacafe-14"},
     {"from":["s288","kent"],"to":"wcr-s795","type":"cross","source":"reference-wcr-s795"},
     {"from":["bourbon"],"to":"wcr-tekisic","type":"selection","source":"reference-wcr-tekisic"},
-    {"from":["sl28","sl34","rume-sudan","timor-hybrid"],"to":"wcr-batian","type":"ancestor","source":"reference-wcr-batian"},
-    {"from":["sl28","rume-sudan"],"to":"ruiru11","type":"ancestor","source":"reference-ruiru11"},
+    {"from":["sl28","sl34","rume-sudan","timor-hybrid","wcr-k7"],"to":"wcr-batian","type":"ancestor","source":"reference-wcr-batian"},
+    {"from":["sl28","rume-sudan","wcr-k7"],"to":"ruiru11","type":"ancestor","source":"reference-ruiru11"},
     {"from":["typica"],"to":"wcr-caripe","type":"selection","source":"reference-wcr-caripe"},
     {"from":["caturra","et41"],"to":"wcr-casiopea","type":"cross","source":"reference-wcr-casiopea"},
     {"from":["wcr-catuai","timor-hybrid"],"to":"wcr-catigua-mg2","type":"cross","source":"reference-wcr-catigua-mg2"},
@@ -177,6 +179,8 @@
     "reference-cenicafe-colombia-castillo": ["哥伦比亚品种与卡斯蒂略品种常见问题 · Variedad Colombia y Variedad Castillo","哥伦比亚国家咖啡研究中心（Cenicafé）","技术资料","2012","两品种均源于卡杜拉 × 东帝汶杂交种并经连续选择；分别选育，植株大小、粒径优先目标和区域适应性有所不同","https://publicaciones.cenicafe.org/index.php/avances_tecnicos/article/download/491/537#page=5"],
     "timor-history": ["东帝汶杂交种 · Híbrido de Timor","哥伦比亚国家咖啡研究中心（Cenicafé）","育种资料",null,"东帝汶杂交种来源和育种用途","https://publicaciones.cenicafe.org/index.php/avances_tecnicos/article/download/304/371#page=5"],
     "arabica-genome": ["阿拉比卡种的基因组和多样化历史 · Coffea arabica population genomics","Nature Genetics","同行评议基因组研究","2024","C. canephora 与 C. eugenioides 的祖先贡献","https://doi.org/10.1038/s41588-024-01695-w"],
-    "pink-bourbon-testing": ["粉波旁样本的遗传鉴定 · Pink Bourbon","Cafe Imports","进口商委托样本检测","2023","受测的哥伦比亚粉波旁样本及其可能的遗传背景","https://www.cafeimports.com/north-america/blog/2023/09/26/pink-bourbon-cryptozoology-and-genetics-in-specialty-coffee/"]
+    "pink-bourbon-testing": ["粉波旁样本的遗传鉴定 · Pink Bourbon","Cafe Imports","进口商委托样本检测","2023","受测的哥伦比亚粉波旁样本及其可能的遗传背景","https://www.cafeimports.com/north-america/blog/2023/09/26/pink-bourbon-cryptozoology-and-genetics-in-specialty-coffee/"],
+    "reference-wcr-sl14": ["SL14 品种条目 · SL14","World Coffee Research","咖啡品种目录",null,"SL14 的选育史、铁皮卡相关遗传背景及耐旱耐冷特征","https://varieties.worldcoffeeresearch.org/varieties/sl14"],
+    "reference-wcr-k7": ["K7 品种条目 · K7","World Coffee Research","咖啡品种目录",null,"K7 的谱系、波旁相关背景及农艺特征","https://varieties.worldcoffeeresearch.org/varieties/k7"]
   }
 }
