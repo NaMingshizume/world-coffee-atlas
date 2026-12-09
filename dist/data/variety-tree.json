@@ -35,6 +35,7 @@
     "wcr-catuai": {"form":"cultivar","origin":"巴西育种，新世界与卡杜拉杂交。"},
     "wcr-mundo-novo": {"form":"cultivar","origin":"巴西发现并选育的铁皮卡与波旁自然杂交后代。"},
     "wcr-catimor-129": {"form":"line","origin":"从哥伦比亚选育的卡蒂姆材料中筛选，在非洲南部栽培。"},
+    "wcr-ipr-107": {"form":"cultivar","origin":"巴西巴拉那州育种品种，亲本为 IAPAR 59 与新世界 IAC 376-4（Mundo Novo IAC 376-4）；2010 年发布。按 WCR 名录，植株矮生紧凑、果实早熟，生豆粒径列为大；新世界则是高株、成熟期中等。抗叶锈表现要看病原小种和产区，不把名录描述当作免疫保证。","source":"ipr-107-release"},
     "wcr-iapar-59": {"form":"line","origin":"巴西巴拉那州育种项目中的萨奇姆相关材料。"},
     "wcr-parainema": {"form":"line","origin":"洪都拉斯咖啡研究所从 T5296 杂交后代中选育。"},
     "wcr-t5296": {"form":"line","origin":"维拉萨奇与东帝汶杂交种 CIFC 832/2 的杂交材料。多个后续选系来自 T5296。"},
@@ -124,6 +125,7 @@
     {"name":"瑰夏名称对照","ids":["gesha","ethiopia-gesha-name"]},
     {"name":"波旁与粉波旁","ids":["bourbon","pink-bourbon-name"]},
     {"name":"帕卡斯、象豆与帕卡马拉","ids":["wcr-pacas","wcr-maragogipe","wcr-pacamara"]},
+    {"name":"IPR 107 与亲本：IAPAR 59、新世界（Mundo Novo）","ids":["wcr-ipr-107","wcr-iapar-59","wcr-mundo-novo"]},
     {"name":"卡蒂姆与萨奇姆的代表品系","ids":["wcr-catimor-129","wcr-iapar-59","castillo"]},
     {"name":"印度育种谱系：S.795 与 Sln.6","ids":["wcr-s795","wcr-sln-6"]},
     {"name":"罗布斯塔无性系","ids":["wcr-bp-534","wcr-tr4","wcr-kr-1"]},
@@ -132,6 +134,7 @@
     {"name":"中美洲 F1：渗入背景与亲本资料","ids":["wcr-centroamericano","wcr-milenio","wcr-h3","wcr-starmaya"]}
   ],
   "sources": {
+    "ipr-107-release": ["IPR 107：矮生阿拉比卡与叶锈病抗性 · Dwarf Arabica Cultivar with Resistance to Coffee Leaf Rust","巴拉那州育种团队","育种品种发布论文","2013","亲本明细、育种历程与当地试验","https://www.scielo.br/j/cbab/a/3YBD6cys6KnRDnK8LyWGCfq/?lang=en"],
     "reference-wcr-s795": ["S.795 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"谱系 S.288 × Kent；S.288 属于 C. liberica 渗入材料；S.795 的分类和历史","https://varieties.worldcoffeeresearch.org/varieties/s795"],
     "reference-wcr-sl34": ["SL34 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"SL34 的 Typica-like 遗传背景、French Mission 标签及其不确定性","https://varieties.worldcoffeeresearch.org/varieties/sl34"],
     "reference-wcr-batian": ["Batian · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"复合品种祖代构成与选育历史","https://varieties.worldcoffeeresearch.org/varieties/batian"],
