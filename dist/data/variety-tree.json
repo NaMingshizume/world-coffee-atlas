@@ -29,13 +29,13 @@
     "castillo": {"form":"composite","group":"other-introgression","origin":"Cenicafé 从卡杜拉与东帝汶杂交种 CIFC 1343 的后代经连续世代选择，并混合多个 F5 系构成；它是复合品种，不是单一克隆。","source":"castillo-pedigree","traits":{"stature":"Dwarf/Compact","rust":"Resistant breeding lines"}},
     "udaini": {"form":"local-name","group":"yemen-landraces","origin":"也门常用地方称谓。商品标签与具体种质材料的对应关系须按样本核实。","source":"yemen-gen"},
     "wcr-pacas": {"form":"cultivar","origin":"1949 年在萨尔瓦多圣安娜地区的 Pacas 家族农场发现，是波旁的矮生自然突变；ISIC 自 1960 年起进行系谱选择。矮生株型便于提高种植密度。WCR 记为波旁相关，叶锈易感。","source":"reference-wcr-pacas"},
-    "wcr-pacamara": {"form":"cultivar","origin":"萨尔瓦多咖啡研究所选育。由帕卡斯与马拉戈吉佩杂交。"},
+    "wcr-pacamara": {"form":"cultivar","origin":"由萨尔瓦多咖啡研究所（ISIC）以帕卡斯 × 马拉戈吉佩杂交并作不完全系谱选择。WCR 将其列为波旁—铁皮卡相关材料；豆粒特大、杯质潜力突出，但叶锈易感，且群体不整齐、后代性状不稳定，不能把名称理解成固定一致的单一克隆。"},
     "wcr-maragogipe": {"form":"cultivar","origin":"巴西发现的铁皮卡自然突变，大粒特征常为名称辨识线索。"},
     "wcr-villa-sarchi": {"form":"cultivar","origin":"哥斯达黎加阿拉胡埃拉省西北部发现的波旁群体自然突变，约在 1950 至 1960 年代发现，单基因突变导致矮生株型；随后在当地作系谱选择。别名包括 La Luisa、Villalobos Bourbon。WCR 记载其适应高海拔并耐强风，也是萨奇姆（Sarchimor）育种群名称的来源之一。"},
     "wcr-catuai": {"form":"cultivar","origin":"巴西 IAC 于 1949 年以黄果卡杜拉 × 新世界杂交，初编号 H-2077，经系谱选择后于 1972 年发布。矮生株型便于密植，植株较卡杜拉不那么紧凑；有红果与黄果类型及多个国家选系。WCR 提醒不同地区生产表现有差异，且该品种对叶锈易感。"},
     "wcr-mundo-novo": {"form":"cultivar","origin":"巴西圣保罗州 Mineiros do Tietê 发现的铁皮卡 × 波旁自然杂交后代；原植株种子在今 Urupês（旧称 Novo Mundo）播种并经选择，1943 年发现，IAC 于 1943–1952 年完成早期选系，1952 年起在巴西推广。植株高大、晚熟；WCR 记载它与卡杜拉杂交形成矮生的卡杜艾。"},
     "wcr-catimor-129": {"form":"line","origin":"Cat129（马拉维亦称 Nyika）是哥伦比亚卡蒂姆育种系（卡杜拉 × 东帝汶杂交种 CIFC 1343）的选择材料。1970 年代经肯尼亚引入非洲，1990 年代进入马拉维，马拉维茶叶研究基金会咖啡研究组于 2006 年发布；WCR 记载它是引入的五个卡蒂姆系中唯一显示一定咖啡浆果病抗性的材料。"},
-    "wcr-iapar-59": {"form":"line","origin":"巴西巴拉那州育种项目中的萨奇姆相关材料。"},
+    "wcr-iapar-59": {"form":"line","origin":"巴西巴拉那州农艺研究所（IAPAR）以东帝汶杂交种 832/2 × 维拉萨奇杂交后作系谱选择，属萨奇姆相关材料。它与 T5296 同享这组亲本来源，但分别选育，不能视为同一品种；WCR 记载其叶锈抗性为中等。"},
     "wcr-parainema": {"form":"line","origin":"洪都拉斯咖啡研究所（IHCAFE）对 T5296 后代进行系谱选择，2004 年发布。WCR 归为萨奇姆相关材料；其目录记录为高叶锈抗性，并指出对部分 Meloidogyne spp. 抗性、对 Pratylenchus spp. 不抗。当地表现仍受锈菌群及环境影响。","source":"reference-wcr-parainema"},
     "wcr-t5296": {"form":"line","origin":"维拉萨奇与东帝汶杂交种 CIFC 832/2 的杂交材料。多个后续选系来自 T5296。"},
     "wcr-cuscatleco": {"form":"line","origin":"萨尔瓦多育种。源于 T5296 后代选育。"},
@@ -55,8 +55,8 @@
     "wcr-costa-rica-95": {"form":"line","origin":"ICAFE 以东帝汶杂交种 832/1 × 卡杜拉为亲本作系谱选择。WCR 将其描述为适应暖热地区及酸性土壤的高产卡蒂姆材料，并提示近期科学评估已确认其在哥斯达黎加易感叶锈，其他中美洲地区也可能易感。"},
     "wcr-lempira": {"form":"line","origin":"由东帝汶杂交种 832/1 × 卡杜拉杂交后作系谱选择，选育记录涉及 PROMECAFE 与洪都拉斯咖啡研究所（IHCAFE）。WCR 称其与 Costa Rica 95 高度相似，适应暖热地区及酸性、富铝土壤；近期科学评估确认其在洪都拉斯易感叶锈，其他中美洲地区也可能易感。"},
     "wcr-ihcafe-90": {"form":"line","origin":"洪都拉斯咖啡研究所（IHCAFE）以东帝汶杂交种 832/1 × 卡杜拉作系谱选择的卡蒂姆材料，WCR 称其与 T5175 高度相似。目录近期科学评估确认其在洪都拉斯易感叶锈，并提示中美洲其他地区也可能易感；还记载其对 Ojo de Gallo 高度易感。"},
-    "wcr-sln-6": {"form":"line","origin":"印度育种，C. canephora 的 S.274 与阿拉比卡的肯特杂交。"},
-    "wcr-rab-c15": {"form":"composite","origin":"WCR 记为从印度 Sln.6 材料中选出的复合群体。"},
+    "wcr-sln-6": {"form":"line","origin":"印度中央咖啡研究所（CCRI）育成的渗入材料：阿拉比卡肯特 × 罗布斯塔无性系 S.274 后，再回交肯特。WCR 记载其回交后代呈较一致的阿拉比卡表型，同时保留较强长势与田间叶锈耐受；它后来成为卢旺达 RAB C15 的选择群体。"},
+    "wcr-rab-c15": {"form":"composite","origin":"卢旺达农业委员会（RAB）于 2015 年发布，是从印度 Sln.6 群体中选出的复合品种；Sln.6 于 2010 年与其他非洲国家分享后进入当地材料。其来源是群体选择，不能简化为单一亲本交配或单株克隆；WCR 记载其高秆、高产潜力，并对咖啡果病抗性。"},
     "wcr-t5175": {"form":"line","group":"catimor","origin":"东帝汶杂交种 832/1 × 卡杜拉的后代选系；WCR 记载 CATIE 收到其 F3 后代，ICAFE 后续作系谱选择，且该材料未由 ICAFE 正式发布。T5175 群体并不稳定，不能把其种子后代当作同一克隆品种。","source":"reference-wcr-t5175"},
     "wcr-t8667": {"form":"line","group":"catimor","origin":"东帝汶杂交种 832/1 × 卡杜拉的卡蒂姆后代选系。WCR 记录 CATIE 收到 F5 后代，后续多地对群体作选择；本节点表示育种来源群，不等同于单一稳定克隆。","source":"reference-wcr-t8667"},
     "wcr-fronton": {"form":"line","group":"catimor","origin":"巴西引入波多黎各的东帝汶杂交种 × 卡杜拉材料，经波多黎各农业试验站选育；WCR 目录将其归为卡蒂姆相关。","source":"reference-wcr-fronton"},
@@ -209,6 +209,10 @@
     "reference-wcr-obata-red": ["Obata (Red) 品种条目 · Obata (Red)","世界咖啡研究组织（WCR）","研究机构品种目录",null,"东帝汶杂交种 832/2 × Villa Sarchi CIFC 971/10 谱系、巴西 IAC 选育与哥斯达黎加引种史","https://varieties.worldcoffeeresearch.org/varieties/obata-red"],
     "reference-wcr-starmaya": ["Starmaya 品种条目 · Starmaya","世界咖啡研究组织（WCR）","研究机构品种目录",null,"Marsellesa 与雄性不育埃塞俄比亚或苏丹来源地方植株的 F1 谱系及种子繁殖说明","https://varieties.worldcoffeeresearch.org/varieties/starmaya"],
     "reference-wcr-mibirizi": ["Mibirizi 品种条目 · Mibirizi","世界咖啡研究组织（WCR）","研究机构品种目录",null,"卢旺达与布隆迪地方材料的历史叙述、起源不确定性及铁皮卡相关遗传背景","https://varieties.worldcoffeeresearch.org/varieties/mibirizi"],
-    "reference-wcr-h3": ["H3 品种条目 · H3","世界咖啡研究组织（WCR）","研究机构品种目录",null,"卡杜拉 × CATIE 埃塞俄比亚地方种质 E531 的 F1 谱系、选育历程及性状分离提示","https://varieties.worldcoffeeresearch.org/varieties/h3"]
+    "reference-wcr-h3": ["H3 品种条目 · H3","世界咖啡研究组织（WCR）","研究机构品种目录",null,"卡杜拉 × CATIE 埃塞俄比亚地方种质 E531 的 F1 谱系、选育历程及性状分离提示","https://varieties.worldcoffeeresearch.org/varieties/h3"],
+    "reference-wcr-pacamara": ["Pacamara · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"帕卡斯 × 马拉戈吉佩谱系、不完全系谱选择、群体不整齐及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/pacamara"],
+    "reference-wcr-iapar-59": ["IAPAR 59 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"东帝汶杂交种 832/2 × Villa Sarchi 谱系、IAPAR 系谱选择及目录性状","https://varieties.worldcoffeeresearch.org/varieties/iapar-59"],
+    "reference-wcr-sln-6": ["Sln.6 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"肯特 × C. canephora S.274 及回交历史、田间叶锈耐受与 RAB C15 的来源关系","https://varieties.worldcoffeeresearch.org/varieties/sln-6"],
+    "reference-wcr-rab-c15": ["RAB C15 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"Sln.6 选择来源、2015 年卢旺达发布史及目录农艺特征","https://varieties.worldcoffeeresearch.org/varieties/rab-c15"]
   }
 }
