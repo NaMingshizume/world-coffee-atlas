@@ -129,7 +129,7 @@
     {"from":["typica"],"to":"wcr-nyasaland","type":"ancestor","source":"reference-wcr-nyasaland"},
     {"from":["bourbon"],"to":"wcr-tekisic","type":"selection","source":"reference-wcr-tekisic"},
     {"from":["sl28","sl34","rume-sudan","timor-hybrid","wcr-k7"],"to":"wcr-batian","type":"ancestor","source":"reference-wcr-batian"},
-    {"from":["sl28","rume-sudan","wcr-k7"],"to":"ruiru11","type":"ancestor","source":"reference-ruiru11"},
+    {"from":["sl28","sl34","rume-sudan","timor-hybrid","wcr-k7","bourbon","wcr-catimor-129"],"to":"ruiru11","type":"ancestor","source":"reference-ruiru11"},
     {"from":["typica"],"to":"wcr-caripe","type":"selection","source":"reference-wcr-caripe"},
     {"from":["caturra","et41"],"to":"wcr-casiopea","type":"cross","source":"reference-wcr-casiopea"},
     {"from":["wcr-catuai","timor-hybrid"],"to":"wcr-catigua-mg2","type":"cross","source":"reference-wcr-catigua-mg2"},
