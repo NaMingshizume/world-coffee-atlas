@@ -89,6 +89,7 @@
     {"id":"s274","name":"S.274 罗布斯塔育种材料","en":"Coffea canephora S.274","species":"robusta","group":"robusta-material","form":"material","origin":"WCR 列为 Sln.6 的罗布斯塔亲本。","sources":["reference-wcr-sln-6"]},
     {"id":"et25","name":"埃塞俄比亚种质 ET25","en":"Ethiopian accession ET25","species":"arabica","group":"ethiopian-landraces","form":"material","origin":"CATIE 保存的埃塞俄比亚地方种质，WCR 将 ET25 列为埃斯佩兰萨亲本之一。","sources":["reference-wcr-esperanza"]},
     {"id":"et41","name":"埃塞俄比亚种质 ET41","en":"Ethiopian accession ET41","species":"arabica","group":"ethiopian-landraces","form":"material","origin":"CATIE 保存的埃塞俄比亚野生种质，WCR 将 ET41 列为 Casiopea 的亲本之一。","sources":["reference-wcr-casiopea"]},
+    {"id":"starmaya-sterile-landrace","name":"Starmaya 雄性不育地方材料","en":"Starmaya male-sterile landrace parent","species":"arabica","group":"ethiopian-landraces","form":"material","origin":"WCR 记载为 2001 年在尼加拉瓜 La Cumplida 农场的埃塞俄比亚与苏丹咖啡种群中发现的雄性不育阿拉比卡植株；目录未给出具体种质编号。","sources":["reference-wcr-starmaya"]},
     {"id":"pink-bourbon-name","name":"粉波旁","en":"Pink Bourbon / Borbón Rosado","species":"arabica","group":"unassigned","form":"local-name","origin":"哥伦比亚市场称谓。Cafe Imports 委托的样本鉴定提示埃塞俄比亚相关背景。检测结果的适用范围是受测样本。","sources":["pink-bourbon-testing"],"traits":{"fruit":"Pink ripe cherries"}},
     {"id":"colombia-variety","name":"哥伦比亚品种","en":"Variedad Colombia","species":"arabica","group":"other-introgression","form":"composite","origin":"Cenicafé 由卡杜拉与东帝汶杂交种后代连续选择形成的复合品种。与卡斯蒂略共享育种策略和亲本类别，但来自各自选出的后代材料，不能视为同一品种。","sources":["reference-cenicafe-colombia-castillo"]}
   ],
@@ -129,6 +130,9 @@
     {"from":["timor-832-1","caturra"],"to":"wcr-lempira","type":"cross","source":"reference-wcr-lempira"},
     {"from":["timor-832-2","wcr-villa-sarchi"],"to":"wcr-limani","type":"cross","source":"reference-wcr-limani"},
     {"from":["wcr-t5296","rume-sudan"],"to":"wcr-milenio","type":"cross","source":"reference-wcr-milenio"},
+    {"from":["timor-832-2","wcr-villa-sarchi"],"to":"wcr-marsellesa","type":"cross","source":"reference-wcr-marsellesa"},
+    {"from":["timor-832-2","wcr-villa-sarchi"],"to":"wcr-obata-red","type":"cross","source":"reference-wcr-obata-red"},
+    {"from":["wcr-marsellesa","starmaya-sterile-landrace"],"to":"wcr-starmaya","type":"cross","source":"reference-wcr-starmaya"},
     {"from":["timor-832-1","caturra"],"to":"wcr-oro-azteca","type":"cross","source":"reference-wcr-oro-azteca"},
     {"from":["wcr-catuai","timor-hybrid"],"to":"wcr-paraiso","type":"cross","source":"reference-wcr-paraiso"},
     {"from":["wcr-sln-6"],"to":"wcr-rab-c15","type":"selection","source":"reference-wcr-rab-c15"},
