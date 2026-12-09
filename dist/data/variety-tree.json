@@ -40,7 +40,7 @@
     "wcr-parainema": {"form":"line","origin":"洪都拉斯咖啡研究所从 T5296 杂交后代中选育。"},
     "wcr-t5296": {"form":"line","origin":"维拉萨奇与东帝汶杂交种 CIFC 832/2 的杂交材料。多个后续选系来自 T5296。"},
     "wcr-cuscatleco": {"form":"line","origin":"萨尔瓦多育种。源于 T5296 后代选育。"},
-    "wcr-centroamericano": {"form":"f1","origin":"中美洲合作育种项目。T5296 与鲁梅苏丹杂交的一代。"},
+    "wcr-centroamericano": {"form":"f1","origin":"中美洲（Centroamericano，育种代号 H1）是萨奇姆 T5296 与鲁梅苏丹（Rume Sudan）杂交选出的第一代（F1）。同一亲本组合还产生了另列的 H10（Milenio）；亲本相同不等于同一选株。WCR 提醒，自留种会发生性状分离，不能把实生后代直接视作原 H1。"},
     "wcr-s795": {"form":"line","group":"other-introgression","origin":"印度育种，S.288 与 Kent 杂交；S.288 带有 C. liberica 渗入背景，因此 WCR 将 S.795 归为其他渗入材料。"},
     "wcr-pache": {"form":"cultivar","origin":"危地马拉发现的铁皮卡自然突变。"},
     "wcr-tekisic": {"form":"line","origin":"萨尔瓦多波旁群体连续选育所得。"},
@@ -51,7 +51,7 @@
     "wcr-caripe": {"form":"line","origin":"名录将其记为铁皮卡的选系。"},
     "wcr-venecia": {"form":"cultivar","origin":"名录记为波旁的自然突变。"},
     "wcr-kp423": {"form":"line","origin":"名录记为肯特的选系，遗传背景另有波旁相关判断。"},
-    "wcr-milenio": {"form":"f1","origin":"WCR 将 T5296 和鲁梅苏丹列为亲本。"},
+    "wcr-milenio": {"form":"f1","origin":"米莱尼奥（Milenio，育种代号 H10；中文为音译）与 H1 同为 T5296 × 鲁梅苏丹（Rume Sudan）的第一代杂交选育材料，但 WCR 分列两个条目，并在 H10 概述提示一致性不足（not uniform）。名录建议用无性繁殖保持性状；不因相同亲本就合并名称，也不推定固定风味。"},
     "wcr-catigua-mg2": {"form":"line","origin":"巴西育种，卡杜艾和东帝汶杂交种的杂交材料。"},
     "wcr-costa-rica-95": {"form":"line","origin":"哥斯达黎加选育的卡蒂姆相关材料，公开谱系为东帝汶杂交种 832/1 与卡杜拉。"},
     "wcr-lempira": {"form":"line","origin":"洪都拉斯选育的卡蒂姆相关材料。"},
@@ -131,6 +131,7 @@
     {"name":"罗布斯塔无性系","ids":["wcr-bp-534","wcr-tr4","wcr-kr-1"]},
     {"name":"乌干达 KR 无性系：成熟期与叶锈病反应","ids":["wcr-kr-1","wcr-kr-4","wcr-kr-7"]},
     {"name":"印尼 BP 无性系：产量范围与共同性状","ids":["wcr-bp-534","wcr-bp-936","wcr-bp-939"]},
+    {"name":"相同亲本、不同选株：H1（Centroamericano）与 H10（Milenio）","ids":["wcr-centroamericano","wcr-milenio"]},
     {"name":"中美洲 F1：渗入背景与亲本资料","ids":["wcr-centroamericano","wcr-milenio","wcr-h3","wcr-starmaya"]}
   ],
   "sources": {
