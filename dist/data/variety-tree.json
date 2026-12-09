@@ -31,7 +31,7 @@
     "castillo": {"form":"composite","group":"other-introgression","origin":"Cenicafé 从卡杜拉与东帝汶杂交种 CIFC 1343 的后代经连续世代选择，并混合多个 F5 系构成；它是复合品种，不是单一克隆。阅读包装时，通用品种（Castillo General）、早期区域版（Castillo Regionales），以及后来面向北区、中区、南区的分区版（Castillo Zonales）不能只凭 Castillo 一词互相代替。Cenicafé 的推广手册列出的三个分区版均由 11 个后代系组成；同一份手册把 8 个后代系组成的 Cenicafé 1 单列为另一品种。","source":"cenicafe-castillo-zones","traits":{"stature":"Dwarf/Compact","rust":"Resistant breeding lines"}},
     "udaini": {"form":"local-name","group":"yemen-landraces","origin":"也门常用地方称谓。商品标签与具体种质材料的对应关系须按样本核实。","source":"yemen-gen"},
     "wcr-pacas": {"form":"cultivar","group":"bourbon-group","origin":"1949 年在萨尔瓦多圣安娜 Pacas 家族农场发现，是波旁自然矮生突变；ISIC 自 1960 年起系谱选择。它与卡杜拉、维拉萨奇是不同地点发现的独立材料。WCR 记为波旁相关、叶锈易感。","source":"reference-wcr-pacas"},
-    "wcr-pacamara": {"form":"cultivar","origin":"由萨尔瓦多咖啡研究所（ISIC）以帕卡斯 × 马拉戈吉佩杂交并作不完全系谱选择。WCR 将其列为波旁—铁皮卡相关材料；豆粒特大、杯质潜力突出，但叶锈易感，且群体不整齐、后代性状不稳定，不能把名称理解成固定一致的单一克隆。"},
+    "wcr-pacamara": {"form":"cultivar","origin":"由萨尔瓦多咖啡研究所（ISIC）以帕卡斯 × 马拉戈吉佩杂交并作不完全系谱选择。WCR 将其列为波旁—铁皮卡相关材料；豆粒特大、杯质潜力突出，但叶锈易感，且群体不整齐、后代性状不稳定，不能把名称理解成固定一致的单一克隆。 不要与 Maracaturra 混称。WCR 提到，Maracaturra 可能源自在尼加拉瓜发生的卡杜拉（Caturra）与马拉戈吉佩（Maragogipe）自然杂交；这是推定来源，不等同于有育种记录的萨尔瓦多帕卡斯（Pacas）× 马拉戈吉佩杂交。"},
     "wcr-maragogipe": {"form":"cultivar","group":"typica-group","origin":"WCR 记为巴西发现的铁皮卡自然突变，以特大豆粒著称；表型线索本身不能认证样本身份。","source":"reference-wcr-maragogipe"},
     "wcr-villa-sarchi": {"form":"cultivar","origin":"哥斯达黎加阿拉胡埃拉省西北部发现的波旁群体自然突变，约在 1950 至 1960 年代发现，单基因突变导致矮生株型；随后在当地作系谱选择。别名包括 La Luisa、Villalobos Bourbon。WCR 记载其适应高海拔并耐强风，也是萨奇姆（Sarchimor）育种群名称的来源之一。"},
     "wcr-catuai": {"form":"cultivar","origin":"巴西 IAC 于 1949 年以黄果卡杜拉 × 新世界杂交，初编号 H-2077，经系谱选择后于 1972 年发布。矮生株型便于密植，植株较卡杜拉不那么紧凑；有红果与黄果类型及多个国家选系。WCR 提醒不同地区生产表现有差异，且该品种对叶锈易感。"},
