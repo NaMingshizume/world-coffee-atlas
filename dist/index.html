@@ -22,7 +22,13 @@
       <a href="#calendar" data-page="calendar">季节日历</a>
       <a href="#compare" data-page="compare">风土对照</a>
     </nav>
-    <a class="source-link" href="#sources">资料与方法 <span aria-hidden="true">↗</span></a>
+    <div class="mast-actions">
+      <button class="mast-search" id="open-global-search" type="button" disabled aria-haspopup="dialog" aria-controls="archive-search" aria-keyshortcuts="Control+k Meta+k" title="全站搜索（Ctrl / ⌘ + K）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <span>全站搜索</span>
+      </button>
+      <a class="source-link" href="#sources">资料与方法 <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
 
   <main>
@@ -76,6 +82,7 @@
     <section id="knowledge" class="shell" hidden></section>
   </main>
   <dialog id="source-dialog"></dialog>
+  <dialog id="archive-search" aria-labelledby="archive-search-title"></dialog>
   <footer class="footer shell"><span>世界咖啡档案 · World Coffee Atlas</span><a href="#sources">资料与地图署名 ↗</a></footer>
 </body>
 </html>

@@ -436,3 +436,46 @@ thead th { background:#eeeee3; }
   .continent-name tspan,.ocean-name tspan { font-size:6px; }
   .graph-help { padding-left:12px; }
 }
+.mast-actions { display:flex; align-items:center; gap:13px; flex-shrink:0; }
+.mast-search { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid #d5dacd; border-radius:20px; background:#f6f5eb; white-space:nowrap; font-size:13px; font-weight:650; color:#315344; }
+.mast-search:hover { background:#e2ebe0; border-color:#9caf9f; }
+.mast-search svg,.archive-search-field svg { width:17px; height:17px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; }
+#archive-search { width:min(660px, calc(100% - 32px)); max-height:min(78dvh,720px); margin:clamp(18px,9vh,95px) auto auto; padding:0; overflow:hidden; border:1px solid #c1ccbd; border-radius:19px; background:#fdfaf2; color:var(--ink); box-shadow:0 20px 85px #0e201f60; }
+#archive-search[open] { display:flex; flex-direction:column; }
+#archive-search::backdrop { background:#0b241ecc; }
+.archive-search-head { padding:17px 20px 10px; display:flex; gap:14px; align-items:center; justify-content:space-between; }
+.archive-search-head h2 { font:700 29px/1.15 var(--serif); }
+.archive-search-close { border:0; border-radius:8px; background:#eeeee3; padding:0; width:34px; height:34px; color:#445b4c; font-size:22px; line-height:1; }
+.archive-search-close:hover { background:#e2ebe0; }
+.archive-search-field { display:flex; gap:9px; align-items:center; margin:0 20px; padding:0 12px; border:1px solid #c7d2c4; border-radius:10px; background:#fffef8; color:#46695a; }
+.archive-search-field:focus-within { border-color:#638873; box-shadow:0 0 0 2px #cddfcf; }
+.archive-search-field input { border:0; outline:none; background:transparent; color:var(--ink); padding:11px 0; width:100%; min-width:0; font-size:16px; }
+.archive-search-tabs { display:flex; flex-wrap:wrap; gap:6px; padding:12px 20px 4px; }
+.archive-search-tabs .tab { border-radius:20px; }
+.archive-search-tabs [aria-pressed=true] { border-color:#b4c6b5; color:#274b3a; background:#e8efe2; font-weight:700; }
+.archive-search-status { padding:7px 20px 10px; color:var(--muted); font-size:12px; }
+.archive-search-body { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.archive-search-results { margin:0; padding:0 10px 10px; list-style:none; }
+.archive-search-results li { border-top:1px solid #e2e5d9; border-radius:8px; }
+.archive-search-results li:hover,.archive-search-results li[aria-selected=true] { background:#e8efe3; border-top-color:transparent; }
+.archive-search-results a { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:49px; padding:6px 10px; }
+.archive-search-result-text { min-width:0; }
+.archive-search-result-text strong { display:block; font-size:15px; line-height:1.45; }
+.archive-search-result-text small { display:inline-block; margin-right:9px; color:#53695c; font-size:11px; }
+.archive-search-type { flex-shrink:0; padding:3px 7px; border:1px solid #d0dbcc; border-radius:12px; color:#48604e; font-size:10px; }
+.archive-search-more { display:block; margin:0 auto 12px; }
+.process-case h3 a:hover { color:var(--accent); }
+@media(max-width:820px) {
+  .mast-search { padding-inline:9px; }
+  .topnav a { padding-inline:7px; }
+}
+@media(max-width:760px) {
+  .mast-actions { order:1; margin-left:auto; }
+  .topnav { order:2; }
+  .mast-search { padding-inline:10px; }
+  #archive-search { width:calc(100% - 20px); max-height:calc(100dvh - 28px); margin:12px auto auto; border-radius:14px; }
+  .archive-search-head { padding:12px 13px 10px; }
+  .archive-search-head h2 { font-size:24px; }
+  .archive-search-field { margin-inline:13px; }
+  .archive-search-tabs,.archive-search-status { padding-inline:13px; }
+}

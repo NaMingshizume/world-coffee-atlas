@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { matchesKind, readCatalog, species } from "../dist/catalog.js";
 
+import { matchArchiveSearch, searchRecords } from "../dist/global-search.js";
 import { varietyGraphLayout } from "../dist/variety-graph.js";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -138,6 +139,16 @@ const graphRecords = [...treeRecords.values()].map(record => ({
   ...record, group:tree.profiles[record.id]?.group || cultivarProfiles[record.id]?.group || record.group || "unassigned",
 }));
 const graphTree = { ...tree, records:graphRecords, index:new Map(graphRecords.map(record => [record.id, record])) };
+const search = searchRecords({ atlas, countries, species, tree:graphTree, cases:processes.cases });
+const find = (query, type) => matchArchiveSearch(search, query, type);
+assert.ok(find("Sidamo","place").slice(0, 3).some(record => record.title.includes("西达摩")));
+assert.equal(find("Ｐａｃａｍａｒａ","variety")[0].href, "#varieties/wcr-pacamara");
+assert.equal(find("MountainWater","process")[0].href, "#process/mountain-water");
+assert.equal(find("Ｓａｎｔａ Élena","estate")[0].href, "#process/case/santa-elena-dry-mill");
+assert.ok(find("Descamex", "source").some(record => record.href === "#sources/descamex-water"));
+assert.deepEqual(find("   "), []);
+assert.deepEqual(find("没有这个处理法12345"), []);
+assert.deepEqual(find("MountainWater", "place"), []);
 const overview = varietyGraphLayout(graphTree, species, "coffee", "taxonomy");
 assert.equal(overview.links.length, species.length);
 assert.ok(overview.links.every(link => link.type === "taxonomy" && link.from === "coffee" && !link.source));

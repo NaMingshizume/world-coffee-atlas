@@ -584,7 +584,11 @@ function processRouteTable() {
       ${cells.map(cell => `<td>${escape(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${evidence(["ico-process","processing-review"])}</details>`;
 }
 
-function renderProcess(target, chosen) {
+function renderProcess(target, chosen, raw) {
+  if (chosen === "case" && raw) {
+    renderProcessCase(target, raw);
+    return;
+  }
   const selected = methods.get(chosen);
   if (selected) {
     renderProcessDetail(target, selected);
@@ -635,9 +639,34 @@ function renderProcess(target, chosen) {
   }).catch(() => undefined);
 }
 
-function renderProcessingCases(cases) {
-  return `<div class="collection">${cases.map(item => `<article class="card process-case"><h3>${escape(item.name)}</h3>
-    <p class="scope">${escape(item.en)}</p><p>${escape(item.record)}</p><p class="scope">${escape(item.scope)}</p>
+async function renderProcessCase(target, id) {
+  const hash = location.hash;
+  const intro = heading("庄园与处理站实例", "Estate and Mill Profiles");
+  target.innerHTML = intro + '<p class="note" role="status">正在读取处理记录…</p>';
+  let data;
+  try {
+    data = await getProcessDossiers();
+  } catch {
+    if (location.hash === hash) {
+      target.innerHTML = intro + '<p class="error-box" role="alert">处理记录暂时无法载入。</p><button id="retry-case" class="button" type="button">重新载入</button>';
+      $("#retry-case").onclick = () => renderProcessCase(target, id);
+    }
+    return;
+  }
+  if (location.hash !== hash) return;
+  const item = data.cases.find(entry => entry.id === id);
+  const back = '<p class="cards-tools"><a class="button" href="#process">返回处理法档案</a></p>';
+  if (!item) {
+    target.innerHTML = intro + back + empty("没有找到这条处理记录。");
+    return;
+  }
+  target.innerHTML = heading(escape(item.name), escape(item.en)) + back + renderProcessingCases([item], false);
+}
+
+function renderProcessingCases(cases, showHeading = true) {
+  return `<div class="collection">${cases.map(item => `<article class="card process-case">
+    ${showHeading ? `<h3><a href="#process/case/${escape(item.id)}">${escape(item.name)} ↗</a></h3>
+    <p class="scope" lang="en">${escape(item.en)}</p>` : ""}<p>${escape(item.record)}</p><p class="scope">${escape(item.scope)}</p>
     <div class="citations">${item.methods.map(id => `<a class="chip" href="#process/${id}">${escape(methods.get(id).name)}</a>`).join("")}
     ${item.region ? `<a class="chip" href="${regionPath(item.region)}">查看产区地形 ↗</a>` : ""}</div>
     ${evidence(item.sources)}</article>`).join("")}</div>`;
@@ -860,5 +889,29 @@ $("#open-atlas").onclick = () => {
 $("#zoom-in").onclick = () => (mode === "terrain" ? terrain : map).zoom(1.35);
 $("#zoom-out").onclick = () => (mode === "terrain" ? terrain : map).zoom(1 / 1.35);
 $("#reset").onclick = () => (mode === "terrain" ? terrain : map).reset();
+const globalSearchButton = $("#open-global-search");
+let loadGlobalSearch;
+function openGlobalSearch() {
+  loadGlobalSearch ??= import("./global-search.js").then(({ createGlobalSearch }) =>
+    createGlobalSearch($("#archive-search"), globalSearchButton, {
+      atlas, countries, species, sourceName, escape, getVarietyArchive, getProcessDossiers,
+    }));
+  loadGlobalSearch.then(open => {
+    globalSearchButton.removeAttribute("aria-label");
+    open();
+  }).catch(() => {
+    loadGlobalSearch = undefined;
+    globalSearchButton.setAttribute("aria-label", "搜索暂时无法打开，点击重试");
+    globalSearchButton.focus({ preventScroll:true });
+  });
+}
+globalSearchButton.addEventListener("click", openGlobalSearch);
+globalSearchButton.disabled = false;
+document.addEventListener("keydown", event => {
+  if (event.isComposing || event.repeat || event.shiftKey || event.altKey || !(event.ctrlKey || event.metaKey) ||
+      event.key.toLowerCase() !== "k" || $("#source-dialog").open) return;
+  event.preventDefault();
+  openGlobalSearch();
+});
 window.addEventListener("hashchange", route);
 route();
