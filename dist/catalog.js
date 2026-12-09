@@ -41,7 +41,14 @@ export async function readCatalog(load) {
     varietySources[address] = [item.name, "World Coffee Research", "研究机构品种索引", null, item.name, item.url];
     curatedVarieties.set(item.id, { id:item.id, name:item.name, species:item.species, type:"品种索引", sources:[address] });
   }
-  const allCountries = new Map(coverage.countries.map(country => [country.iso, country]));
+  const statisticalNames = {
+    "156": ["中国大陆", "China, mainland"],
+    "158": ["台湾", "Taiwan"],
+  };
+  const allCountries = new Map(coverage.countries.map(country => {
+    const [name, en] = statisticalNames[country.iso] || [country.name, country.en];
+    return [country.iso, { ...country, name, en }];
+  }));
   const deep = detail.regions.map(region => ({ ...region, kind: "archive" }));
   const named = [...editorial.regions, ...imports.regions].map(region => {
     const country = allCountries.get(region.iso);
@@ -79,7 +86,7 @@ export async function readCatalog(load) {
     const region = country.regions[0];
     country.position = [region.lon, region.lat];
   }
-  const countries = new Map(coverage.countries.filter(country => country.regions || country.production).map(country => [country.iso, country]));
+  const countries = new Map([...allCountries].filter(([, country]) => country.regions || country.production));
   const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...processing.sources, ...varietySources };
   return {
     atlas: { ...detail, regions, sources, methods: processing.methods, processGroups: processing.groups,

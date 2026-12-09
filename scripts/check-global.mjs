@@ -24,6 +24,8 @@ assert.equal(producing.length, atlas.coverage.positiveCountries);
 assert.ok(producing.length >= 78 && countries.size >= 85);
 assert.ok(countries.has("184"), "Cook Islands must remain in the index without an administrative polygon");
 assert.ok(!countries.has("159"), "Exclude overlapping FAOSTAT roll-up");
+assert.equal(countries.get("156").name, "中国大陆");
+assert.equal(countries.get("158").name, "台湾");
 
 let modelCells = 0;
 const modelRegionCounts = new Map();
