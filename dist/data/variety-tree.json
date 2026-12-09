@@ -22,8 +22,8 @@
     "typica": {"form":"traditional","origin":"传统栽培材料。早期由也门经印度、印度尼西亚向欧洲收藏及美洲传播。"},
     "bourbon": {"form":"traditional","origin":"传统栽培材料。经也门传到波旁岛，今留尼汪，再传播到非洲及美洲。"},
     "caturra": {"form":"cultivar","origin":"在巴西发现的波旁自然突变，经巴西农艺研究所选育。"},
-    "sl28": {"form":"line","origin":"肯尼亚斯科特农业实验室从坦噶尼喀抗旱材料中选出。遗传检测支持波旁相关背景。"},
-    "sl34": {"form":"line","origin":"肯尼亚斯科特农业实验室选出，原树标签为 French Mission；WCR 指出该标签对应的来源故事可能有误，遗传检测支持铁皮卡相关背景，确切亲本未确认。"},
+    "sl28": {"form":"line","origin":"1935 年从坦噶尼喀抗旱材料（Tanganyika Drought Resistant）中选出单株，遗传检测支持波旁相关背景，但它不是波旁品种本身。与同属高株、大粒的 SL34 相比，WCR 记载 SL28 嫩叶尖为绿色、产量潜力低；SL34 为深铜色、中等产量潜力。两者都容易染上叶锈病和咖啡浆果病；叶尖颜色可辅助田间区分，不能单独认证品种。","sources":["reference-wcr-sl28","reference-wcr-sl34"]},
+    "sl34": {"form":"line","origin":"肯尼亚斯科特农业实验室从卡贝特（Kabete）的 Loresho 庄园选出单株，原树标签是法国传教士咖啡（French Mission）。历史上这个名字常与波旁相联，但 WCR 的遗传检测支持 SL34 与铁皮卡相关，不能把标签当成已知亲本，也不能把 SL34 等同铁皮卡。相较 SL28，WCR 记载 SL34 嫩叶尖为深铜色而非绿色、产量潜力为中等而非低；这是目录对照，不是对单株或当地收成的保证。","sources":["reference-wcr-sl34","reference-wcr-sl28"]},
     "ruiru11": {"form":"composite","origin":"肯尼亚开发的复合杂交材料。母本为卡蒂姆类，父本来自多个材料的多代杂交，包含 SL28、K7、N39 和鲁梅苏丹等。"},
     "gesha": {"form":"material","origin":"埃塞俄比亚种质，经东非和中美洲收藏引种系统传入巴拿马。WCR 品种条目对应流传的 T2722 材料。"},
     "castillo": {"form":"composite","group":"other-introgression","origin":"Cenicafé 从卡杜拉与东帝汶杂交种 CIFC 1343 的后代经连续世代选择，并混合多个 F5 系构成；它是复合品种，不是单一克隆。阅读包装时，通用品种（Castillo General）、早期区域版（Castillo Regionales），以及后来面向北区、中区、南区的分区版（Castillo Zonales）不能只凭 Castillo 一词互相代替。Cenicafé 的推广手册列出的三个分区版均由 11 个后代系组成；同一份手册把 8 个后代系组成的 Cenicafé 1 单列为另一品种。","source":"cenicafe-castillo-zones","traits":{"stature":"Dwarf/Compact","rust":"Resistant breeding lines"}},
@@ -170,6 +170,7 @@
     {"name":"中美洲 F1：渗入背景与亲本资料","ids":["wcr-centroamericano","wcr-milenio","wcr-h3","wcr-starmaya"]}
   ],
   "sources": {
+    "reference-wcr-sl28": ["SL28 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"单株选择年份、波旁相关背景、嫩叶尖颜色、产量潜力与病害反应","https://varieties.worldcoffeeresearch.org/varieties/sl28"],
     "ipr-107-release": ["IPR 107：矮生阿拉比卡与叶锈病抗性 · Dwarf Arabica Cultivar with Resistance to Coffee Leaf Rust","巴拉那州育种团队","育种品种发布论文","2013","亲本明细、育种历程与当地试验","https://www.scielo.br/j/cbab/a/3YBD6cys6KnRDnK8LyWGCfq/?lang=en"],
     "reference-wcr-s795": ["S.795 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"谱系 S.288 × Kent；S.288 属于 C. liberica 渗入材料；S.795 的分类和历史","https://varieties.worldcoffeeresearch.org/varieties/s795"],
     "reference-wcr-sl34": ["SL34 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"SL34 的 Typica-like 遗传背景、French Mission 标签及其不确定性","https://varieties.worldcoffeeresearch.org/varieties/sl34"],
