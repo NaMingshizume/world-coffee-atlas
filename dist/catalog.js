@@ -11,7 +11,8 @@ export const species = [
   { id:"arabica", name:"阿拉比卡", latin:"Coffea arabica", text:"Typica、Bourbon、Geisha 等是该物种里的栽培材料，品种名对应不同的选育与传播历史。", sources:["wcr"] },
   { id:"robusta", name:"罗布斯塔", latin:"Coffea canephora", text:"罗布斯塔是栽培和贸易常用名称。目录进一步区分各国选育的无性系和其他栽培材料。", sources:["wcr"] },
   { id:"liberica", name:"利比里卡", latin:"Coffea liberica", text:"2025 年基因组研究支持将传统狭义利比里卡、Excelsa 与其他近缘材料区分。旧文献的分类范围可能不同。", sources:["liberica-taxonomy"] },
-  { id:"excelsa", name:"Excelsa", latin:"Coffea excelsa / C. dewevrei", text:"部分历史资料把 Excelsa 纳入利比里卡的变种。近期研究和植物目录更新了分类处理，引用时应保留原始学名。", sources:["liberica-taxonomy","excelsa-kew"] },
+  { id:"excelsa", name:"埃克塞尔萨", latin:"Coffea excelsa / C. dewevrei", text:"部分历史资料把 Excelsa 纳入利比里卡的变种。近期研究和植物目录更新了分类处理，引用时应保留原始学名。", sources:["liberica-taxonomy","excelsa-kew"] },
+  { id:"eugenioides", name:"尤金尼奥伊德斯咖啡", latin:"Coffea eugenioides", text:"基因组研究支持这一野生种与 C. canephora 是阿拉比卡的祖先物种。", sources:["arabica-genome"] },
 ];
 
 const unknown = ["待考证", []];
@@ -25,11 +26,22 @@ export const produced = flag => ({ A: "官方值", E: "FAO 估计", I: "FAO 插�
 export const matchesKind = (region, kind) => !kind || region.kind === kind ||
   (kind === "origin" && region.kind === "archive") || (kind === "primary" && Boolean(region.dossier));
 
+const administrativeNames = {
+  Province:"省", Division:"区", District:"区", Department:"省", State:"州", "Federal District":"联邦区",
+  Municipality:"市镇", Prefecture:"地区", "Economic Prefecture":"经济区", Region:"大区", "Autonomous Region":"自治区",
+  County:"县", "Special Municipality":"特别市", "Provincial City":"省辖市", Intendancy:"行政区",
+  "Neutral City":"直属市", Parish:"行政区", "National District":"首都区", "Administrative State":"行政州",
+  "Union Territory":"中央直辖区", "Autonomous Province":"自治省", "Special region":"特别区",
+  "National Capital Area":"首都区", "Municipality|Prefecture":"市镇／地区", "Administrative Zone":"行政区",
+  "Captial District":"首都区", "Highly Urbanized City":"高度城市化市", "Independent Component City":"独立组成市",
+  "District|Regencies":"县区", "City|Municipality|Thanh Pho":"市", City:"市", Governorate:"省",
+};
+
 export async function readCatalog(load) {
-  const [detail, coverage, imports, editorial, primary, coe, processing, varietyIndex, topology] = await Promise.all([
+  const [detail, coverage, imports, editorial, primary, coe, processing, varietyIndex, names, topology] = await Promise.all([
     load("./data/atlas.json"), load("./data/coverage.json"), load("./data/open-origins.json"), load("./data/editorial-origins.json"),
     load("./data/primary-dossiers.json"), load("./data/coe-editions.json"), load("./data/processes.json"),
-    load("./data/variety-index.json"), load("./data/world.json"),
+    load("./data/variety-index.json"), load("./data/names-zh.json"), load("./data/world.json"),
   ]);
   const curatedVarieties = new Map(detail.varieties.map(item => [item.id, { ...item, species:"arabica" }]));
   const varietySources = {};
@@ -39,9 +51,9 @@ export async function readCatalog(load) {
     const key = fold(item.name);
     if (varietyAliases.has(key)) varietyAliases.set(key, "");
     else varietyAliases.set(key, item.id);
-    if (curatedVarieties.has(item.id)) continue;
     const address = `reference-${item.id}`;
     varietySources[address] = [item.name, "World Coffee Research", "研究机构品种索引", null, item.name, item.url];
+    if (curatedVarieties.has(item.id)) continue;
     curatedVarieties.set(item.id, { id:item.id, name:item.name, species:item.species, type:"品种索引", sources:[address] });
   }
   const statisticalNames = {
@@ -52,12 +64,19 @@ export async function readCatalog(load) {
     const [name, en] = statisticalNames[country.iso] || [country.name, country.en];
     return [country.iso, { ...country, name, en }];
   }));
-  const deep = detail.regions.map(region => ({ ...region, kind: "archive" }));
+  const localize = region => {
+    const translation = names.places[region.id];
+    if (!translation) return region;
+    return { ...region, name:translation.name || region.name, en:translation.en || region.en,
+      aliases:[...new Set([region.name, region.en, ...(translation.aliases || [])])],
+      nameNote:translation.note, nameSources:translation.sources };
+  };
+  const deep = detail.regions.map(region => localize({ ...region, kind: "archive" }));
   const named = [...primary.regions, ...editorial.regions, ...imports.regions].map(region => {
     const country = allCountries.get(region.iso);
     const dossier = primary.profiles[region.id];
     const sourceStages = new Set(dossier?.calendar?.map(entry => entry.stage));
-    return {
+    return localize({
       ...region, kind: "origin", country: country.name, continent: country.continent,
       admin: region.admin || country.name, point: region.point || "产区目录参考点",
       intro: dossier?.intro || region.intro,
@@ -68,7 +87,7 @@ export async function readCatalog(load) {
       methods: region.methods || [],
       calendar: [...(dossier?.calendar || []), ...(region.calendar || []).filter(entry => !sourceStages.has(entry.stage))],
       dossier: dossier?.label, designations: dossier?.designations || [], lotSource: dossier?.lotSource,
-    };
+    });
   });
   const model = coverage.regions.map(region => {
     const country = allCountries.get(region.iso);
@@ -77,6 +96,7 @@ export async function readCatalog(load) {
     const scope = `MapSPAM 的 2020 年模型估计在此分配了 ${hectares.format(region.cells)} 个咖啡种植网格。三维视窗以面积估计最大的网格为中心。`;
     return {
       ...region, kind: "model", country: country.name, continent: country.continent,
+      admin: administrativeNames[region.admin] || region.admin, adminOriginal:region.admin,
       point: "2020 年模型中种植面积最大的网格中心", tag: "种植分布估计",
       intro: scope, introSources: ["spam", "admin1"], geoSources: ["spam", "admin1"],
       facts: { ...noFacts,
@@ -102,11 +122,21 @@ export async function readCatalog(load) {
     edition.year, "主办方分组结果。字段以该届公开表为准。", edition.url,
   ]]));
   const lotCountries = new Set(Object.values(coe.editions).map(edition => edition.iso));
+  const termMethods = new Set(["honey-colors", "triple-washed"]);
+  const methods = processing.methods.map(method => {
+    const group = termMethods.has(method.id) ? "labels" : method.id === "animal-mediated" ? "prep" : method.group;
+    return { ...method, group, kind:method.kind || (group === "labels" ? "term" : group === "routes" ? "route" : "layer") };
+  });
   const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...primary.sources,
-    ...processing.sources, ...varietySources, ...competitionSources };
+    ...names.sources, ...processing.sources, ...varietySources, ...competitionSources };
+  const localizedVarieties = [...curatedVarieties.values()].map(item => {
+    const localized = names.varieties[item.id];
+    const reference = varietyIndex.find(variety => variety.id === item.id);
+    return { ...item, en:reference?.name || item.name, display:localized?.[0] || item.name, aliases:localized || [] };
+  });
   return {
-    atlas: { ...detail, regions, sources, methods: processing.methods, processGroups: processing.groups,
-      varieties: [...curatedVarieties.values()], shapeCountries: new Set(imports.shapeCountries), coverage,
+    atlas: { ...detail, regions, sources, methods, processGroups: processing.groups,
+      varieties: localizedVarieties, shapeCountries: new Set(imports.shapeCountries), coverage,
       lotEditions: coe.editions, lotOrigins: coe.originCounts, lotProcesses: coe.processCounts, lotCountries },
     countries,
     topology,

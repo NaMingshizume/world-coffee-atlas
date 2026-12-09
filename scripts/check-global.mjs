@@ -9,7 +9,8 @@ const { atlas, countries } = await readCatalog(async p => read(p));
 const records = new Map(atlas.regions.map(region => [region.id, region]));
 const varieties = new Map(atlas.varieties.map(item => [item.id, item]));
 const methods = new Map(atlas.methods.map(item => [item.id, item]));
-const sources = new Set(Object.keys(atlas.sources));
+const tree = read("data/variety-tree.json");
+const sources = new Set([...Object.keys(atlas.sources), ...Object.keys(tree.sources)]);
 const sourceIndex = new URL("data/grids/", dist);
 const expectedFacts = ["altitude","terrain","climate","soil","shade","plant","process","flavor"];
 
@@ -88,14 +89,77 @@ for (const iso of atlas.shapeCountries) {
   }
 }
 const groups = new Set(atlas.processGroups.map(group => group.id));
-assert.ok(methods.size >= 30 && groups.size === 5 && varieties.size >= 100);
+assert.ok(methods.size >= 58 && groups.size === 6 && varieties.size >= 100);
+const processes = read("data/process-dossiers.json");
+assert.equal(Object.keys(processes.profiles).length, methods.size);
 for (const method of methods.values()) {
   assert.ok(groups.has(method.group) && method.steps.includes(" → ") && method.record);
   assert.ok((method.base || []).every(id => id !== method.id && methods.has(id)));
   assert.ok(method.sources.length);
   checkSources(method.sources);
+  const profile = processes.profiles[method.id];
+  assert.ok(profile?.phases.length >= 3 && profile.variants.length && profile.differences.length && profile.checks.length, method.id);
+  assert.ok(profile.phases.every(phase => phase.length === 2 && phase.every(text => text.length > 0)), method.id);
+  assert.ok(profile.sources.length, method.id);
+  checkSources(profile.sources);
 }
+assert.ok(processes.cases.length >= 12);
+assert.equal(new Set(processes.cases.map(item => item.id)).size, processes.cases.length);
+for (const item of processes.cases) {
+  assert.ok(item.name && item.en && item.scope && item.record && item.methods.length && item.sources.length, item.id);
+  assert.ok(item.methods.every(id => methods.has(id)), item.id);
+  if (item.region) assert.ok(records.has(item.region), item.id);
+  checkSources(item.sources);
+}
+assert.equal(methods.get("semi-washed").kind, "term");
+assert.equal(methods.get("honey-colors").kind, "term");
+assert.equal(methods.get("pulped-natural").kind, "route");
+assert.equal(methods.get("co-fermented").kind, "layer");
+assert.ok(processes.cases.find(item => item.id === "paraiso-typica").methods.includes("thermal"));
+assert.deepEqual(processes.cases.filter(item => /las-lajas-(yellow|red|black)/.test(item.id)).map(item => item.sources[0]),
+  ["las-lajas-yellow", "las-lajas-red", "las-lajas-black"]);
 for (const variety of varieties.values()) checkSources(variety.sources);
+const cultivarProfiles = read("data/variety-dossiers.json");
+assert.ok(Object.keys(cultivarProfiles).length >= 117);
+const treeRecords = new Map([...varieties, ...tree.additions.map(entry => [entry.id, entry])]);
+assert.equal(treeRecords.size, varieties.size + tree.additions.length);
+for (const [id, record] of treeRecords) {
+  const profile = cultivarProfiles[id];
+  const edited = tree.profiles[id];
+  const group = edited?.group || profile?.group || record.group || "unassigned";
+  assert.ok(group === "unassigned" || tree.groups[group]?.species === record.species, id);
+  checkSources([profile?.source, edited?.source, ...record.sources].filter(Boolean));
+}
+for (const [id] of Object.entries(cultivarProfiles)) assert.ok(varieties.has(id), id);
+for (const [id] of Object.entries(tree.profiles)) assert.ok(treeRecords.has(id), id);
+assert.ok(tree.links.length >= 40);
+const parents = new Map();
+for (const link of tree.links) {
+  assert.ok(treeRecords.has(link.to) && link.from.length && link.from.every(id => id !== link.to && treeRecords.has(id)));
+  assert.ok(["cross","mutation","selection","ancestor"].includes(link.type));
+  checkSources([link.source]);
+  parents.set(link.to, [...(parents.get(link.to) || []), ...link.from]);
+}
+function checkAncestry(id, previous = []) {
+  assert.ok(!previous.includes(id), `Circular variety lineage: ${[...previous,id].join(" -> ")}`);
+  for (const parent of parents.get(id) || []) checkAncestry(parent, [...previous,id]);
+}
+for (const id of parents.keys()) checkAncestry(id);
+assert.deepEqual(parents.get("wcr-pacamara"), ["wcr-pacas","wcr-maragogipe"]);
+assert.deepEqual(parents.get("sl28"), ["tanganika-drought"]);
+assert.equal(parents.has("sl34"), false);
+assert.equal(parents.has("pink-bourbon-name"), false);
+for (const comparison of tree.compare) assert.ok(comparison.ids.length > 1 && comparison.ids.every(id => treeRecords.has(id)));
+const named = read("data/names-zh.json");
+assert.ok(atlas.regions.every(region => /\p{Script=Han}/u.test(region.name)), "Chinese place labels");
+assert.ok([...countries.values()].every(country => /\p{Script=Han}/u.test(country.name)));
+for (const id of Object.keys(named.places)) {
+  assert.ok(records.has(id), id);
+  if (records.get(id).nameSources) checkSources(records.get(id).nameSources);
+}
+for (const id of Object.keys(named.varieties)) assert.ok(varieties.has(id), id);
+assert.equal(records.get("origin-sidama").name, "西达摩");
+assert.ok(records.get("origin-sidama").aliases.includes("Sidamo") && records.get("origin-sidama").aliases.includes("Sidama"));
 assert.equal(methods.get("wet-hulled").aliases.includes("印尼湿刨"), true);
 assert.equal(varieties.get("wcr-bp-534").species, "robusta");
 assert.ok(records.has("puer") && records.has("alishan") && records.has("origin-cerrado-mineiro"));
@@ -162,10 +226,10 @@ const alterosa = coe.find(lot => lot.source === "coe-brazil-1999-pulped-naturals
 assert.ok(alterosa?.rankLabel === "1" && alterosa.score == null && !alterosa.locality);
 assert.ok(coe.some(lot => lot.iso === "646" && lot.year === "2008"));
 assert.ok(coe.some(lot => lot.iso === "108" && lot.year === "2019" && lot.farm === "GATUKUZA"));
-const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "coe-editions", "processes", "variety-index", "world"];
+const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "coe-editions", "processes", "variety-index", "names-zh", "world"];
 const initialSize = initialAssets.reduce((bytes, name) => bytes + readFileSync(new URL(`data/${name}.json`, dist)).length, 0);
 assert.ok(initialSize < 740_000, `Initial JSON payload exceeded 740 kB: ${initialSize}`);
 const lotCompressed = ["lot-register", "coe-lots"].reduce((bytes, name) =>
   bytes + gzipSync(readFileSync(new URL(`data/${name}.json`, dist))).length, 0);
 assert.ok(lotCompressed < 260_000, `On-demand competition data exceeded 260 kB gzip: ${lotCompressed}`);
-console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes, ${varieties.size} varieties, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records across ${editionCounts.size + 1} editions; initial JSON ${initialSize} bytes, optional lot data ${lotCompressed} gzip bytes.`);
+console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes with ${processes.cases.length} estate cases, ${treeRecords.size} varieties and materials, ${tree.links.length} evidence-backed relationship groups, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records across ${editionCounts.size + 1} editions; initial JSON ${initialSize} bytes, optional lot data ${lotCompressed} gzip bytes.`);
