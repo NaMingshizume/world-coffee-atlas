@@ -132,7 +132,7 @@ for (const [id, record] of treeRecords) {
   assert.ok(group === "unassigned" || tree.groups[group]?.species === record.species, id);
   checkSources([profile?.source, edited?.source, ...record.sources].filter(Boolean));
 }
-for (const [id] of Object.entries(cultivarProfiles)) assert.ok(varieties.has(id), id);
+for (const [id] of Object.entries(cultivarProfiles)) assert.ok(treeRecords.has(id), id);
 for (const [id] of Object.entries(tree.profiles)) assert.ok(treeRecords.has(id), id);
 assert.ok(tree.links.length >= 40);
 const graphRecords = [...treeRecords.values()].map(record => ({
