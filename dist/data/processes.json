@@ -66,6 +66,8 @@
     "cofeco-visit":["韦韦特南戈 COFECO 干磨厂现场记录","Coffee Collective","采购方现场记录","2019","记录 COFECO 干磨厂设备及分选顺序。","https://coffeecollective.dk/blogs/stories/guatemala-and-finca-vista-hermosa-trip-2008-pt-3"],
     "fixed-bed-ufv":["固定床羊皮豆的空气流量、温度和静置试验","Furtado · Universidade Federal de Viçosa","大学试验报告",null,"实验固定床的通风、料层和间歇静置设置。","https://sbicafe.ufv.br/bitstreams/7b848759-a105-4dde-9c4d-ea57d9f24986/download#page=12"],
     "microwave-fluid-bed":["微波与流化床联合干燥羊皮豆","Journal of Food Engineering","同行评审实验","2025","比较试验设备、含水变化与热分布。","https://doi.org/10.1016/j.jfoodeng.2024.112214"],
+    "iso-water-activity":["食品水活度测定 · ISO 18787:2017","国际标准化组织（ISO）","测定方法标准","2017","规定水活度测定方法的基本原则，不是咖啡仓储限值","https://www.iso.org/standard/63379.html"],
+    "iso-green-mass-loss":["生咖啡 105 °C 失重测定 · ISO 6673:2025","国际标准化组织（ISO）","测定方法标准","2025","绿咖啡的 105 °C 失重法，与水活度是不同项目","https://www.iso.org/standard/87697.html"],
     "pics-andes":["哥伦比亚中部安第斯生豆密封贮存研究","Donovan 等 · Journal of Stored Products Research","同行评审实验","2019","比较双层、三层 PICS 密封袋与传统麻袋。","https://doi.org/10.1016/j.jspr.2018.11.003"],
     "co2-warehouse":["巴西生豆仓储的二氧化碳充气密封试验","Ribeiro 等 · Journal of Stored Products Research","同行评审试验","2011","米纳斯吉拉斯州南部仓库，比较主动充气与普通密封。","https://www.sciencedirect.com/science/article/pii/S0022474X11000683"],
     "transport-desiccant":["运输环境模拟中的生豆包装与干燥剂","Smart Agricultural Technology","同行评审试验","2022","试验模拟巴西至意大利运输，比较密封材料、麻袋和干燥剂。","https://www.sciencedirect.com/science/article/pii/S2666154322002113"],
