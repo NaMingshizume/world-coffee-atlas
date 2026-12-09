@@ -21,7 +21,7 @@
   "profiles": {
     "typica": {"form":"traditional","origin":"传统栽培材料。早期由也门经印度、印度尼西亚向欧洲收藏及美洲传播。"},
     "bourbon": {"form":"traditional","origin":"传统栽培材料。经也门传到波旁岛，今留尼汪，再传播到非洲及美洲。"},
-    "caturra": {"form":"cultivar","origin":"在巴西发现的波旁自然突变，经巴西农艺研究所选育。"},
+    "caturra": {"form":"cultivar","origin":"1915 至 1918 年间在巴西米纳斯吉拉斯州发现的波旁矮生自然突变，也称 Nanico；巴西坎皮纳斯农艺研究所（IAC）自 1937 年起选育。卡杜拉、帕卡斯与维拉萨奇是三条不同产地的波旁矮生选系，不是同一品种的三种叫法。WCR 都记录为绿色嫩叶与紧凑株型，不能仅凭这两项区分。育种用途也不同：卡杜拉用于卡杜艾，帕卡斯用于帕卡马拉，维拉萨奇用于萨奇姆。","sources":["reference-caturra","reference-wcr-pacas","reference-wcr-villa-sarchi"]},
     "sl28": {"form":"line","origin":"1935 年从坦噶尼喀抗旱材料（Tanganyika Drought Resistant）中选出单株，遗传检测支持波旁相关背景，但它不是波旁品种本身。与同属高株、大粒的 SL34 相比，WCR 记载 SL28 嫩叶尖为绿色、产量潜力低；SL34 为深铜色、中等产量潜力。两者都容易染上叶锈病和咖啡浆果病；叶尖颜色可辅助田间区分，不能单独认证品种。","sources":["reference-wcr-sl28","reference-wcr-sl34"]},
     "sl34": {"form":"line","origin":"肯尼亚斯科特农业实验室从卡贝特（Kabete）的 Loresho 庄园选出单株，原树标签是法国传教士咖啡（French Mission）。历史上这个名字常与波旁相联，但 WCR 的遗传检测支持 SL34 与铁皮卡相关，不能把标签当成已知亲本，也不能把 SL34 等同铁皮卡。相较 SL28，WCR 记载 SL34 嫩叶尖为深铜色而非绿色、产量潜力为中等而非低；这是目录对照，不是对单株或当地收成的保证。","sources":["reference-wcr-sl34","reference-wcr-sl28"]},
     "ruiru11": {"form":"composite","origin":"肯尼亚开发的复合杂交材料。母本为卡蒂姆类，父本来自多个材料的多代杂交，包含 SL28、K7、N39 和鲁梅苏丹等。"},
@@ -156,6 +156,7 @@
   ],
   "compare": [
     {"name":"铁皮卡、波旁与卡杜拉","ids":["typica","bourbon","caturra"]},
+    {"name":"波旁三条矮生选系：卡杜拉、帕卡斯、维拉萨奇","ids":["caturra","wcr-pacas","wcr-villa-sarchi"]},
     {"name":"SL28、SL34 与巴蒂安","ids":["sl28","sl34","wcr-batian"]},
     {"name":"瑰夏名称对照","ids":["gesha","ethiopia-gesha-name"]},
     {"name":"波旁与粉波旁","ids":["bourbon","pink-bourbon-name"]},
