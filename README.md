@@ -14,6 +14,8 @@ py -3.12 -m http.server 8043 --bind 127.0.0.1 --directory dist
 
 深度档案、品种关系与批次对照存放在 `dist/data/atlas.json`，结构见同目录的 `atlas.schema.json`。手工增加的具名产区在 `editorial-origins.json`，处理法的分组与内容在 `processes.json`。地区使用固定 ID，局部视窗通过 `parent` 指向所属产区。未知字段保留待考证标记，已交叉验证的字段同时记录佐证说明。
 
+`primary-dossiers.json` 以产区 ID 关联机构资料、登记名称和采收记录。同阶段可以保留多个采收范围，每条各带来源。`lot-register.json` 在打开批次档案时读取。当前收录 Anacafé 2020–2021 区域竞赛结果，各行保留原始称谓、赛事分组与分组名次。可用 `py -3.12 scripts/import-anacafe-lots.py <原始HTML文件>` 重建。
+
 全球地图的 `coverage.json` 用 FAOSTAT 产量和 MapSPAM 模型数据生成。`grids/` 以 ISO 数字代码保存模型单元，只有进入国家或地区后才读取对应文件。模型网格表达栽培面积估计，具名产区的轮廓和参考点保留来源精度。稍后可按国家补充品种、季节、栽培和批次原始证据。
 
 数据刷新使用 `scripts/build-coverage.py`、`scripts/build-origins.py` 与 `scripts/build-variety-index.py`，各脚本接收包含原始下载材料的本地目录。材料的原始入口与许可见 [数据来源](dist/data/data-credits.txt)。
@@ -26,6 +28,6 @@ node scripts/check-atlas.mjs
 node scripts/check-global.mjs
 ```
 
-用 `--index coverage`、`--index open-origins` 或 `--index editorial-origins` 刷新对应的地图图层。加 `--missing` 会复用坐标和范围一致的既有网格。
+用 `--index coverage`、`--index open-origins`、`--index editorial-origins` 或 `--index primary-dossiers` 刷新对应的地图图层。加 `--missing` 会复用坐标和范围一致的既有网格。
 
 高程来自 Mapzen Terrarium / AWS 公开数据。页面按产区载入站点内的采样网格。底图为 Natural Earth 的 1:110m 国家边界。

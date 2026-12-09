@@ -22,11 +22,13 @@ const noFacts = {
 const hectares = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 export const landArea = value => value < 1 ? "不足 1 公顷" : `${hectares.format(value)} 公顷`;
 export const produced = flag => ({ A: "官方值", E: "FAO 估计", I: "FAO 插补", X: "国际机构资料" })[flag] || "FAOSTAT 标记 " + flag;
+export const matchesKind = (region, kind) => !kind || region.kind === kind ||
+  (kind === "origin" && region.kind === "archive") || (kind === "primary" && Boolean(region.dossier));
 
 export async function readCatalog(load) {
-  const [detail, coverage, imports, editorial, processing, varietyIndex, topology] = await Promise.all([
+  const [detail, coverage, imports, editorial, primary, processing, varietyIndex, topology] = await Promise.all([
     load("./data/atlas.json"), load("./data/coverage.json"), load("./data/open-origins.json"), load("./data/editorial-origins.json"),
-    load("./data/processes.json"), load("./data/variety-index.json"), load("./data/world.json"),
+    load("./data/primary-dossiers.json"), load("./data/processes.json"), load("./data/variety-index.json"), load("./data/world.json"),
   ]);
   const curatedVarieties = new Map(detail.varieties.map(item => [item.id, { ...item, species:"arabica" }]));
   const varietySources = {};
@@ -50,14 +52,21 @@ export async function readCatalog(load) {
     return [country.iso, { ...country, name, en }];
   }));
   const deep = detail.regions.map(region => ({ ...region, kind: "archive" }));
-  const named = [...editorial.regions, ...imports.regions].map(region => {
+  const named = [...primary.regions, ...editorial.regions, ...imports.regions].map(region => {
     const country = allCountries.get(region.iso);
+    const dossier = primary.profiles[region.id];
+    const sourceStages = new Set(dossier?.calendar?.map(entry => entry.stage));
     return {
       ...region, kind: "origin", country: country.name, continent: country.continent,
       admin: region.admin || country.name, point: region.point || "产区目录参考点",
-      tag: region.category || "具名产区", geoSources: region.introSources, facts: { ...noFacts, ...region.facts },
+      intro: dossier?.intro || region.intro,
+      introSources: dossier?.sources || region.introSources,
+      tag: region.category || "具名产区", geoSources: region.geoSources || region.introSources,
+      facts: { ...noFacts, ...region.facts, ...dossier?.facts },
       varieties: [...new Set([...(region.varieties || []), ...(region.varietyLabels || []).map(label => varietyAliases.get(fold(label))).filter(Boolean)])],
-      methods: region.methods || [], calendar: region.calendar || [],
+      methods: region.methods || [],
+      calendar: [...(dossier?.calendar || []), ...(region.calendar || []).filter(entry => !sourceStages.has(entry.stage))],
+      dossier: dossier?.label, designations: dossier?.designations || [], lotSource: dossier?.lotSource,
     };
   });
   const model = coverage.regions.map(region => {
@@ -87,7 +96,7 @@ export async function readCatalog(load) {
     country.position = [region.lon, region.lat];
   }
   const countries = new Map([...allCountries].filter(([, country]) => country.regions || country.production));
-  const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...processing.sources, ...varietySources };
+  const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...primary.sources, ...processing.sources, ...varietySources };
   return {
     atlas: { ...detail, regions, sources, methods: processing.methods, processGroups: processing.groups,
       varieties: [...curatedVarieties.values()], shapeCountries: new Set(imports.shapeCountries), coverage },

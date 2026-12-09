@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { readCatalog } from "../dist/catalog.js";
+import { matchesKind, readCatalog } from "../dist/catalog.js";
 
 const dist = new URL("../dist/", import.meta.url);
 const read = p => JSON.parse(readFileSync(new URL(p, dist), "utf8"));
@@ -52,6 +52,15 @@ for (const place of records.values()) {
     checkSources(ids);
   }
   checkSources([...place.introSources, ...place.geoSources, ...place.calendar.flatMap(item => item.sources)]);
+  for (const entry of place.calendar) {
+    assert.ok(entry.scope && entry.sources.length > 0 && entry.months.length > 0, place.id);
+    assert.ok(entry.months.every(month => Number.isInteger(month) && month >= 1 && month <= 12), place.id);
+    assert.equal(new Set(entry.months).size, entry.months.length, place.id);
+  }
+  for (const designation of place.designations || []) {
+    assert.ok(place.dossier && designation.name && designation.scope && designation.sources.length > 0, place.id);
+    checkSources(designation.sources);
+  }
   assert.ok(place.varieties.every(id => varieties.has(id)) && place.methods.every(id => methods.has(id)), place.id);
   if (place.kind === "model") {
     assert.ok(place.cells > 0 && place.arabica >= 0 && place.robusta >= 0);
@@ -89,7 +98,36 @@ for (const variety of varieties.values()) checkSources(variety.sources);
 assert.equal(methods.get("wet-hulled").aliases.includes("印尼湿刨"), true);
 assert.equal(varieties.get("wcr-bp-534").species, "robusta");
 assert.ok(records.has("puer") && records.has("alishan") && records.has("origin-cerrado-mineiro"));
-const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "processes", "variety-index", "world"];
+const dossiers = read("data/primary-dossiers.json");
+for (const [id, dossier] of Object.entries(dossiers.profiles)) {
+  const place = records.get(id);
+  assert.ok(place?.dossier === dossier.label && matchesKind(place, "primary"), id);
+  if (dossier.lotSource) checkSources([dossier.lotSource]);
+}
+assert.equal(countries.get("356").regions.filter(place => matchesKind(place, "primary")).length, 13);
+assert.equal(countries.get("340").regions.filter(place => matchesKind(place, "primary")).length, 6);
+assert.equal(countries.get("320").regions.filter(place => matchesKind(place, "primary")).length, 8);
+assert.equal(countries.get("188").regions.filter(place => matchesKind(place, "primary")).length, 8);
+assert.deepEqual(records.get("origin-turrialba").calendar.filter(item => item.stage === "harvest").map(item => item.months),
+  [[7,8,9,10,11,12,1], [6,7,8,9,10,11,12,1,2]]);
+assert.deepEqual(records.get("origin-cerrado-mineiro").designations.map(item => item.name.split(" · ").at(-1)), ["IP", "DO"]);
+
+const lots = read("data/lot-register.json");
+assert.equal(new Set(lots.map(lot => lot.id)).size, lots.length, "Duplicate lot identifiers");
+const anacafe = lots.filter(lot => lot.source === "anacafe-regional-lots");
+assert.equal(anacafe.length, 161);
+assert.equal(anacafe.filter(lot => lot.process).length, 86);
+for (const lot of lots) {
+  assert.ok(countries.has(lot.iso) && lot.farm && lot.locality && lot.variety && lot.category && lot.group, lot.id);
+  assert.ok(Number.isInteger(lot.rank) && lot.rank > 0, lot.id);
+  checkSources([lot.source]);
+  if (lot.process) assert.ok(methods.has(lot.process) && lot.processLabel, lot.id);
+  if (lot.origin) assert.ok(records.get(lot.origin)?.iso === lot.iso && records.get(lot.origin)?.lotSource === lot.source, lot.id);
+  if (lot.group.startsWith("Anacafé 行政赛区")) assert.equal(lot.origin, undefined, lot.id);
+}
+const aurora = anacafe.filter(lot => lot.farm === "Aurora" && lot.variety === "Geisha");
+assert.deepEqual([...new Set(aurora.map(lot => lot.process))].sort(), ["honey", "natural", "washed"]);
+const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "processes", "variety-index", "world"];
 const initialSize = initialAssets.reduce((bytes, name) => bytes + readFileSync(new URL(`data/${name}.json`, dist)).length, 0);
 assert.ok(initialSize < 740_000, `Initial JSON payload exceeded 740 kB: ${initialSize}`);
-console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes, ${varieties.size} variety records; initial JSON ${initialSize} bytes.`);
+console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes, ${varieties.size} varieties, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records; initial JSON ${initialSize} bytes.`);

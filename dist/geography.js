@@ -1,3 +1,5 @@
+import { matchesKind } from "./catalog.js";
+
 const svgNS = "http://www.w3.org/2000/svg";
 const views = {
   "非洲": [22, 4, 79], "亚洲": [89, 32, 138],
@@ -108,7 +110,7 @@ export function worldMap(svg, tooltip, topology, regions, countries, callbacks) 
     const pins = selection.region
       ? regions.filter(region => region.id === selection.region.id || region.parent === selection.region.id || region.id === selection.region.parent)
       : selection.iso
-        ? markers.filter(region => region.iso === selection.iso && (!selection.kind || region.kind === selection.kind || (selection.kind === "origin" && region.kind === "archive")))
+        ? markers.filter(region => region.iso === selection.iso && matchesKind(region, selection.kind))
         : countryPoints.filter(item => (!selection.continent || item.continent === selection.continent)).map(item => ({ ...item, lon:item.position[0], lat:item.position[1], kind:"country" }));
     pins.sort((a, b) => Number(a.kind === "model") - Number(b.kind === "model"));
     const labelled = [];

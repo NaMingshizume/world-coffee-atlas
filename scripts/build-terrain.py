@@ -75,7 +75,7 @@ def current_mesh(destination, region):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--index", choices=["atlas", "coverage", "open-origins", "editorial-origins"], default="atlas")
+    cli.add_argument("--index", choices=["atlas", "coverage", "open-origins", "editorial-origins", "primary-dossiers"], default="atlas")
     cli.add_argument("--missing", action="store_true")
     cli.add_argument("ids", nargs="*")
     args = cli.parse_args()

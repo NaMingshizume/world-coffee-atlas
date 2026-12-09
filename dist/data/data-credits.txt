@@ -33,4 +33,8 @@ Mapzen Terrain Tiles / AWS Open Data:
 https://www.mapzen.com/blog/terrain-tile-service/
 Terrarium tile values have been decoded and sampled into geographic meshes.
 
+GeoNames (https://www.geonames.org/), CC BY 4.0, supplied reference coordinates for
+selected new origins. The individually linked coordinates locate the terrain window.
+The primary dossiers and competition index link directly to the institutional publications.
+
 Each photograph retains its credits and license on the displayed figure.
