@@ -48,7 +48,7 @@
     "wcr-batian": {"form":"composite","origin":"肯尼亚于 2010 年发布的高秆复合品种，以参与部分鲁伊鲁 11 组合的父系为基础，从第五代（F5）选单株，最后混合三条纯系。它和鲁伊鲁 11 有育种材料上的交集，却不是从市售鲁伊鲁 11 混合 F1 种子直接留种得到的；祖代包括 SL28、SL34、Rume Sudan、N39、K7、SL4 和东帝汶杂交种。WCR 将其列为其他渗入背景，并记载对咖啡果病抗性、对叶锈有耐受性。","source":"reference-wcr-batian"},
     "wcr-anacafe-14": {"form":"line","origin":"据 WCR 记载，约 1980 年在危地马拉奇基穆拉省自然形成，推测亲本为（东帝汶杂交材料 832/1 × 卡杜拉）与帕卡马拉。农户 Francisco Manchamé 发现后，经群体和系谱选择，于 2014 年商业发布。品种群体并不完全整齐，实生后代可能不稳定；WCR 记为卡蒂姆相关背景。","source":"reference-wcr-anacafe-14"},
     "wcr-ab3": {"form":"landrace","group":"ethiopian-landraces","origin":"植物学家 P. J. S. Cramer 于埃塞俄比亚直接选出，1928 年引入爪哇；AB1–AB7 七个选系于 1995 年在印尼正式发布。WCR 将 AB3 列为埃塞俄比亚地方种质背景。该种源记录不构成与 Java 的亲子关系证据。","source":"reference-wcr-ab3"},
-    "wcr-java": {"form":"cultivar","group":"ethiopian-landraces","origin":"WCR 记载，19 世纪初由荷兰人从埃塞俄比亚直接引入爪哇；曾被认为是 Typica 选系，现按埃塞俄比亚地方种质背景记录。名称和种源关联不足以证明它与 AB3 有直接亲本关系。","source":"reference-wcr-java"},
+    "wcr-java": {"form":"cultivar","group":"ethiopian-landraces","origin":"爪哇（Java）是品种名，不是单指产地。WCR 记载，19 世纪初其材料从埃塞俄比亚直接引入爪哇；曾被视作铁皮卡（Typica）的选系，但 WCR 援引分子标记结果，将其归为埃塞俄比亚地方群体 Abysinia 的选系。喀麦隆对引入材料做了近二十年选择，观察到对咖啡浆果病部分耐受，不等同于抗叶锈。AB3 也经由埃塞俄比亚引入爪哇，但有独立的 1928 年引种记录，不能凭产地名或共同种质背景判定两个选系存在直接亲本关系。","source":"reference-wcr-java"},
     "wcr-caripe": {"form":"line","origin":"1956 年委内瑞拉农学家 Gustavo Buonafina Parra 在 Monagas 州 Caripe 识别出铁皮卡群体中的高产植株；1958 年起在多个农场进行选择和产量试验。WCR 明确将其列为铁皮卡选系。","source":"reference-wcr-caripe"},
     "wcr-venecia": {"form":"cultivar","group":"bourbon-group","origin":"波旁群体的自然突变，后由哥斯达黎加 ICAFE 作系谱选择；突变来源与后续品种选育分别记录。","source":"reference-wcr-venecia"},
     "wcr-kp423": {"form":"line","group":"bourbon-group","origin":"肯特（Kent）的选系；肯特为印度西南部波旁相关群体。坦桑尼亚 Lyamungu 研究站选育并于 1940 年代发布 KP423，后传至乌干达。其曾有的锈病抗性已失效。","source":"reference-wcr-kp423"},
@@ -212,6 +212,7 @@
   "compare": [
     {"name":"Mibirizi 与 Harar Rwanda：同一站点，两条引种记录","ids":["wcr-mibirizi","wcr-harar-rwanda"]},
     {"name":"铁皮卡、波旁与卡杜拉","ids":["typica","bourbon","caturra"]},
+    {"name":"爪哇 Java、AB3 与铁皮卡的引种对照","ids":["wcr-java","wcr-ab3","typica"]},
     {"name":"波旁三条矮生选系：卡杜拉、帕卡斯、维拉萨奇","ids":["caturra","wcr-pacas","wcr-villa-sarchi"]},
     {"name":"卢旺达与布隆迪的波旁 Mayaguez 选系","ids":["bourbon","wcr-bourbon-mayaguez-71","wcr-bourbon-mayaguez-139"]},
     {"name":"SL28、SL34 与巴蒂安","ids":["sl28","sl34","wcr-batian"]},
