@@ -38,9 +38,9 @@ const administrativeNames = {
 };
 
 export async function readCatalog(load) {
-  const [detail, coverage, imports, editorial, primary, coe, processing, varietyIndex, names, topology] = await Promise.all([
+  const [detail, coverage, imports, editorial, primary, processing, varietyIndex, names, topology] = await Promise.all([
     load("./data/atlas.json"), load("./data/coverage.json"), load("./data/open-origins.json"), load("./data/editorial-origins.json"),
-    load("./data/primary-dossiers.json"), load("./data/coe-editions.json"), load("./data/processes.json"),
+    load("./data/primary-dossiers.json"), load("./data/processes.json"),
     load("./data/variety-index.json"), load("./data/names-zh.json"), load("./data/world.json"),
   ]);
   const curatedVarieties = new Map(detail.varieties.map(item => [item.id, { ...item, species:"arabica" }]));
@@ -86,7 +86,7 @@ export async function readCatalog(load) {
       varieties: [...new Set([...(region.varieties || []), ...(region.varietyLabels || []).map(label => varietyAliases.get(fold(label))).filter(Boolean)])],
       methods: region.methods || [],
       calendar: [...(dossier?.calendar || []), ...(region.calendar || []).filter(entry => !sourceStages.has(entry.stage))],
-      dossier: dossier?.label, designations: dossier?.designations || [], lotSource: dossier?.lotSource,
+      dossier: dossier?.label, designations: dossier?.designations || [],
     });
   });
   const model = coverage.regions.map(region => {
@@ -117,18 +117,13 @@ export async function readCatalog(load) {
     country.position = [region.lon, region.lat];
   }
   const countries = new Map([...allCountries].filter(([, country]) => country.regions || country.production));
-  const competitionSources = Object.fromEntries(Object.entries(coe.editions).map(([id, edition]) => [id, [
-    `${edition.title} · Cup of Excellence`, "Alliance for Coffee Excellence", "公开竞赛或拍卖记录",
-    edition.year, "主办方分组结果。字段以该届公开表为准。", edition.url,
-  ]]));
-  const lotCountries = new Set(Object.values(coe.editions).map(edition => edition.iso));
   const termMethods = new Set(["honey-colors", "triple-washed"]);
   const methods = processing.methods.map(method => {
     const group = termMethods.has(method.id) ? "labels" : method.id === "animal-mediated" ? "prep" : method.group;
     return { ...method, group, kind:method.kind || (group === "labels" ? "term" : group === "routes" ? "route" : "layer") };
   });
   const sources = { ...detail.sources, ...geos, ...imports.sources, ...editorial.sources, ...primary.sources,
-    ...names.sources, ...processing.sources, ...varietySources, ...competitionSources };
+    ...names.sources, ...processing.sources, ...varietySources };
   const localizedVarieties = [...curatedVarieties.values()].map(item => {
     const localized = names.varieties[item.id];
     const reference = varietyIndex.find(variety => variety.id === item.id);
@@ -136,23 +131,8 @@ export async function readCatalog(load) {
   });
   return {
     atlas: { ...detail, regions, sources, methods, processGroups: processing.groups,
-      varieties: localizedVarieties, shapeCountries: new Set(imports.shapeCountries), coverage,
-      lotEditions: coe.editions, lotOrigins: coe.originCounts, lotProcesses: coe.processCounts, lotCountries },
+      varieties: localizedVarieties, shapeCountries: new Set(imports.shapeCountries), coverage },
     countries,
     topology,
   };
-}
-
-export async function readLotRegister(load, editions) {
-  const [regional, coe] = await Promise.all([load("./data/lot-register.json"), load("./data/coe-lots.json")]);
-  const national = Object.entries(coe.editions).flatMap(([source, rows]) => {
-    const { iso, year } = editions[source];
-    return rows.map(row => {
-      const lot = Object.fromEntries(row.map((value, i) => [coe.fields[i], value]));
-      return { ...lot, id:`${source}-${lot.id}`, iso, year, source };
-    });
-  });
-  return national.concat(regional.map(lot => ({
-    ...lot, rankLabel: String(lot.rank), processes: lot.process ? [lot.process] : [],
-  })));
 }

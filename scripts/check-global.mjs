@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { gzipSync } from "node:zlib";
-import { matchesKind, readCatalog, readLotRegister } from "../dist/catalog.js";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { matchesKind, readCatalog, species } from "../dist/catalog.js";
+
+import { varietyGraphLayout } from "../dist/variety-graph.js";
 
 const dist = new URL("../dist/", import.meta.url);
 const read = p => JSON.parse(readFileSync(new URL(p, dist), "utf8"));
@@ -89,7 +90,7 @@ for (const iso of atlas.shapeCountries) {
   }
 }
 const groups = new Set(atlas.processGroups.map(group => group.id));
-assert.ok(methods.size >= 58 && groups.size === 6 && varieties.size >= 100);
+assert.ok(methods.size >= 76 && groups.size === 6 && varieties.size >= 100);
 const processes = read("data/process-dossiers.json");
 assert.equal(Object.keys(processes.profiles).length, methods.size);
 for (const method of methods.values()) {
@@ -103,7 +104,7 @@ for (const method of methods.values()) {
   assert.ok(profile.sources.length, method.id);
   checkSources(profile.sources);
 }
-assert.ok(processes.cases.length >= 12);
+assert.ok(processes.cases.length >= 19);
 assert.equal(new Set(processes.cases.map(item => item.id)).size, processes.cases.length);
 for (const item of processes.cases) {
   assert.ok(item.name && item.en && item.scope && item.record && item.methods.length && item.sources.length, item.id);
@@ -133,6 +134,37 @@ for (const [id, record] of treeRecords) {
 for (const [id] of Object.entries(cultivarProfiles)) assert.ok(varieties.has(id), id);
 for (const [id] of Object.entries(tree.profiles)) assert.ok(treeRecords.has(id), id);
 assert.ok(tree.links.length >= 40);
+const graphRecords = [...treeRecords.values()].map(record => ({
+  ...record, group:tree.profiles[record.id]?.group || cultivarProfiles[record.id]?.group || record.group || "unassigned",
+}));
+const graphTree = { ...tree, records:graphRecords, index:new Map(graphRecords.map(record => [record.id, record])) };
+const overview = varietyGraphLayout(graphTree, species, "coffee", "taxonomy");
+assert.equal(overview.links.length, species.length);
+assert.ok(overview.links.every(link => link.type === "taxonomy" && link.from === "coffee" && !link.source));
+const arabicaOverview = varietyGraphLayout(graphTree, species, "arabica", "taxonomy");
+assert.ok(arabicaOverview.nodes.some(node => node.id === "typica-group"));
+const typicaBranch = varietyGraphLayout(graphTree, species, "typica-group", "taxonomy");
+assert.ok(typicaBranch.nodes.some(node => node.id === "typica"));
+const pacamara = varietyGraphLayout(graphTree, species, "wcr-pacamara", "pedigree");
+assert.deepEqual(pacamara.links.filter(link => link.to === "wcr-pacamara").map(link => link.from).sort(),
+  ["wcr-maragogipe", "wcr-pacas"]);
+const mobilePacamara = varietyGraphLayout(graphTree, species, "wcr-pacamara", "pedigree", true);
+assert.ok(mobilePacamara.width <= 340 && mobilePacamara.height <= 340);
+assert.deepEqual(mobilePacamara.links, pacamara.links);
+assert.ok(mobilePacamara.nodes.find(node => node.id === "wcr-pacas").y <
+  mobilePacamara.nodes.find(node => node.id === "wcr-pacamara").y);
+const documentedEdges = new Set(tree.links.flatMap(link => link.from.map(from => [from,link.to,link.type,link.source].join("|"))));
+for (const record of graphRecords) {
+  const view = varietyGraphLayout(graphTree, species, record.id, "pedigree");
+  const plotted = new Set(view.nodes.map(node => node.id));
+  assert.ok(plotted.has(record.id), record.id);
+  for (const link of view.links) {
+    assert.ok(plotted.has(link.from) && plotted.has(link.to), record.id);
+    assert.ok(documentedEdges.has([link.from,link.to,link.type,link.source].join("|")), record.id);
+  }
+  const classification = varietyGraphLayout(graphTree, species, record.id, "taxonomy");
+  assert.ok(classification.nodes.some(node => node.id === record.id), record.id);
+}
 const parents = new Map();
 for (const link of tree.links) {
   assert.ok(treeRecords.has(link.to) && link.from.length && link.from.every(id => id !== link.to && treeRecords.has(id)));
@@ -177,7 +209,27 @@ assert.deepEqual(records.get("origin-turrialba").calendar.filter(item => item.st
   [[7,8,9,10,11,12,1], [6,7,8,9,10,11,12,1,2]]);
 assert.deepEqual(records.get("origin-cerrado-mineiro").designations.map(item => item.name.split(" · ").at(-1)), ["IP", "DO"]);
 
-const lots = await readLotRegister(async p => read(p), atlas.lotEditions);
+const archive = new URL("../archive/competition/", import.meta.url);
+const archived = name => JSON.parse(readFileSync(new URL(name + ".json", archive), "utf8"));
+const editionIndex = archived("coe-editions");
+const compact = archived("coe-lots");
+const lots = Object.entries(compact.editions).flatMap(([source, rows]) => {
+  const { iso, year } = editionIndex.editions[source];
+  return rows.map(row => {
+    const lot = Object.fromEntries(row.map((value, i) => [compact.fields[i], value]));
+    return { ...lot, id: `${source}-${lot.id}`, iso, year, source };
+  });
+}).concat(archived("lot-register").map(lot => ({
+  ...lot, rankLabel: String(lot.rank), processes: lot.process ? [lot.process] : [],
+})));
+assert.equal(lots.length, 6904, "Historical records are preserved");
+for (const file of ["index.html","atlas.js","catalog.js"]) {
+  const content = readFileSync(new URL(file, dist), "utf8");
+  assert.doesNotMatch(content, /#lots|coe-editions\.json|coe-lots\.json|lot-register\.json/, file);
+}
+for (const name of ["coe-editions","coe-lots","lot-register"]) {
+  assert.ok(!existsSync(new URL(`data/${name}.json`, dist)), `Historical asset served: ${name}`);
+}
 assert.equal(new Set(lots.map(lot => lot.id)).size, lots.length, "Duplicate lot identifiers");
 const anacafe = lots.filter(lot => lot.source === "anacafe-regional-lots");
 const coe = lots.filter(lot => lot.source.startsWith("coe-"));
@@ -185,7 +237,7 @@ assert.equal(anacafe.length, 161);
 assert.equal(anacafe.filter(lot => lot.process).length, 86);
 for (const lot of lots) {
   assert.ok(countries.has(lot.iso) && (lot.farm || lot.producer) && lot.group && lot.year, lot.id);
-  checkSources([lot.source]);
+  assert.ok(lot.source === "anacafe-regional-lots" || editionIndex.editions[lot.source], lot.id);
   if (lot.processes?.length) assert.ok(lot.processes.every(id => methods.has(id)) && lot.processLabel, lot.id);
   if (lot.origin) assert.equal(records.get(lot.origin)?.iso, lot.iso, lot.id);
   if (lot.score != null) assert.ok(lot.score > 0 && lot.score <= 100, lot.id);
@@ -205,15 +257,14 @@ for (const lot of coe) {
   if (lot.origin) originLotCounts.set(lot.origin, (originLotCounts.get(lot.origin) || 0) + 1);
   for (const method of lot.processes || []) processLotCounts.set(method, (processLotCounts.get(method) || 0) + 1);
 }
-assert.ok(coe.length >= 6700 && editionCounts.size >= 223 && atlas.lotCountries.size >= 17);
-assert.equal(editionCounts.size, Object.keys(atlas.lotEditions).length);
-assert.deepEqual(Object.fromEntries(originLotCounts), atlas.lotOrigins);
-assert.deepEqual(Object.fromEntries(processLotCounts), atlas.lotProcesses);
-for (const [source, edition] of Object.entries(atlas.lotEditions)) {
+assert.ok(coe.length >= 6700 && editionCounts.size >= 223 && new Set(Object.values(editionIndex.editions).map(edition => edition.iso)).size >= 17);
+assert.equal(editionCounts.size, Object.keys(editionIndex.editions).length);
+assert.deepEqual(Object.fromEntries(originLotCounts), editionIndex.originCounts);
+assert.deepEqual(Object.fromEntries(processLotCounts), editionIndex.processCounts);
+for (const [source, edition] of Object.entries(editionIndex.editions)) {
   assert.equal(edition.count, editionCounts.get(source));
   assert.ok(countries.has(edition.iso));
   assert.match(edition.url, /^https:\/\/(?:allianceforcoffeeexcellence|cupofexcellence)\.org\//);
-  assert.equal(atlas.sources[source].at(-1), edition.url);
 }
 const thaiSplit = coe.filter(lot => lot.source === "coe-thailand-2026" && lot.farm === "Coffee De Hmong Bio Farm");
 assert.deepEqual(thaiSplit.map(lot => lot.rankLabel).slice(0, 2), ["1A", "1B"]);
@@ -226,10 +277,7 @@ const alterosa = coe.find(lot => lot.source === "coe-brazil-1999-pulped-naturals
 assert.ok(alterosa?.rankLabel === "1" && alterosa.score == null && !alterosa.locality);
 assert.ok(coe.some(lot => lot.iso === "646" && lot.year === "2008"));
 assert.ok(coe.some(lot => lot.iso === "108" && lot.year === "2019" && lot.farm === "GATUKUZA"));
-const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "coe-editions", "processes", "variety-index", "names-zh", "world"];
+const initialAssets = ["atlas", "coverage", "editorial-origins", "open-origins", "primary-dossiers", "processes", "variety-index", "names-zh", "world"];
 const initialSize = initialAssets.reduce((bytes, name) => bytes + readFileSync(new URL(`data/${name}.json`, dist)).length, 0);
 assert.ok(initialSize < 740_000, `Initial JSON payload exceeded 740 kB: ${initialSize}`);
-const lotCompressed = ["lot-register", "coe-lots"].reduce((bytes, name) =>
-  bytes + gzipSync(readFileSync(new URL(`data/${name}.json`, dist))).length, 0);
-assert.ok(lotCompressed < 260_000, `On-demand competition data exceeded 260 kB gzip: ${lotCompressed}`);
-console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes with ${processes.cases.length} estate cases, ${treeRecords.size} varieties and materials, ${tree.links.length} evidence-backed relationship groups, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records across ${editionCounts.size + 1} editions; initial JSON ${initialSize} bytes, optional lot data ${lotCompressed} gzip bytes.`);
+console.log(`${producing.length} FAOSTAT entries, ${countries.size} country/area entries, ${records.size} terrain views, ${modelCells} grid cells, ${methods.size} processes with ${processes.cases.length} estate cases, ${treeRecords.size} varieties and materials, ${tree.links.length} evidence-backed relationship groups, ${Object.keys(dossiers.profiles).length} primary dossiers, ${lots.length} competition records across ${editionCounts.size + 1} editions; initial JSON ${initialSize} bytes.`);

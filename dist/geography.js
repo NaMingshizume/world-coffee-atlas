@@ -7,10 +7,10 @@ const views = {
   "大洋洲": [145, -19, 80], "欧洲": [17, 52, 54],
 };
 const labels = [
-  [-112, 48, "NORTH AMERICA", 0], [-62, -25, "SOUTH AMERICA", 0],
-  [19, -16, "AFRICA", 0], [27, 53, "EUROPE", 0], [100, 47, "ASIA", 0],
-  [135, -25, "OCEANIA", 0], [-134, -14, "PACIFIC OCEAN", 1],
-  [-36, 5, "ATLANTIC OCEAN", 1], [80, -27, "INDIAN OCEAN", 1],
+  [-112, 48, "北美洲", "NORTH AMERICA"], [-62, -25, "南美洲", "SOUTH AMERICA"],
+  [19, -16, "非洲", "AFRICA"], [27, 53, "欧洲", "EUROPE"], [100, 47, "亚洲", "ASIA"],
+  [135, -25, "大洋洲", "OCEANIA"], [-134, -14, "太平洋", "PACIFIC OCEAN", 1],
+  [-36, 5, "大西洋", "ATLANTIC OCEAN", 1], [80, -27, "印度洋", "INDIAN OCEAN", 1],
 ];
 const callouts = {
   yirgacheffe: [-21, -16], nyeri: [25, 26], haraz: [26, -15],
@@ -101,9 +101,12 @@ export function worldMap(svg, tooltip, topology, regions, countries, callbacks) 
       fragment.append(tag("path", { d: `M0 ${py(latitude)}H${width}`, class: "gridline tropic", "pointer-events": "none" }));
     }
     if (!selection.iso && !selection.region) {
-      for (const [x, y, text, isOcean] of labels) {
+      for (const [x, y, text, english, isOcean] of labels) {
         if (width < 540 && isOcean) continue;
-        fragment.append(tag("text", { x: px(x), y: py(y), "text-anchor": "middle", class: isOcean ? "ocean-name" : "continent-name" }, text));
+        const xPos = px(x);
+        const label = tag("text", { x:xPos, y:py(y), "text-anchor":"middle", class:isOcean ? "ocean-name" : "continent-name" }, text);
+        label.append(tag("tspan", { x:xPos, dy:12, lang:"en" }, english));
+        fragment.append(label);
       }
     }
     overlays.replaceChildren(fragment);

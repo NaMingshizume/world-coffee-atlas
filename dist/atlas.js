@@ -1,6 +1,6 @@
 import { worldMap } from "./geography.js";
 import { terrainView } from "./terrain.js";
-import { landArea, matchesKind, produced, readCatalog, readLotRegister, species } from "./catalog.js";
+import { landArea, matchesKind, produced, readCatalog, species } from "./catalog.js";
 
 const $ = selector => document.querySelector(selector);
 const format = n => new Intl.NumberFormat("zh-CN").format(n);
@@ -107,7 +107,6 @@ function renderRail() {
     const title = country?.name || continent || "产区目录";
     rail.innerHTML = `<div class="rail-title"><h2>${escape(title)}</h2>${country ? `<span>${escape(country.en)}</span>` : ""}</div>
       ${country?.production ? `<p class="production"><strong>${format(country.production)}</strong> 吨生咖啡 · 2024 · ${produced(country.flag)} <a href="${sourcePath("faostat")}">FAOSTAT ↗</a></p>` : ""}
-      ${country && atlas.lotCountries.has(country.iso) ? `<a class="country-lots" href="#lots/country/${country.iso}">查看此地批次 ↗</a>` : ""}
       ${!country ? `<div class="continent-filters" aria-label="按洲浏览">${continents.map(name =>
         `<a class="chip" ${name === continent ? 'aria-current="location"' : ""} href="#map/continent/${safePath(name)}">${name}</a>`).join("")}</div>` : ""}
       <label class="rail-search"><span aria-hidden="true">⌕</span><input id="index-query" type="search" aria-label="搜索国家或产区" placeholder="${country ? "搜索此地的产区" : "搜索国家、产区或英文名"}" autocomplete="off"></label>
@@ -323,8 +322,7 @@ function renderDossier() {
       ${linked.length ? `<article class="fact"><h3>相关档案</h3><div class="citations">${linked.map(([name, href]) =>
         `<a class="button" href="${href}">${escape(name)} ↗</a>`).join("")}</div></article>` : ""}</div>
     ${tab === "land" ? renderDesignation(region) + '<section class="profile" id="elevation-profile" aria-label="地形剖面" hidden></section>' + renderPhoto(region.photo) : ""}
-    ${tab === "people" ? renderHarvest(region) + renderCases(region.id) : ""}
-    ${tab === "people" && (region.lotSource || atlas.lotOrigins[region.id]) ? `<p class="dossier-action"><a class="button" href="#lots/origin/${region.id}">查看该产区的批次 ↗</a></p>` : ""}`;
+    ${tab === "people" ? renderHarvest(region) + renderCases(region.id) : ""}`;
   dossier.querySelectorAll("[data-tab]").forEach(button => button.onclick = () => {
     tab = button.dataset.tab;
     renderDossier();
@@ -356,183 +354,6 @@ function renderPhoto(photo) {
 const heading = (title, caption) => `<header class="section-head"><h1>${title}</h1><p>${caption}</p></header>`;
 const empty = message => `<p class="fact">${message}</p>`;
 
-let lotRegister;
-const estateKey = lot => lot.farm && lot.locality ? `${lot.iso}/${lot.farm}/${lot.locality}`.normalize("NFC").toLowerCase() : "";
-const estatePath = lot => `#lots/estate/${safePath(estateKey(lot))}`;
-const lotName = lot => lot.farm || lot.producer;
-const lotText = lot => lot.variety && /\bgesha\b/i.test(lot.variety) ? `${lot.variety} Geisha`
-  : lot.variety && /\bgeisha\b/i.test(lot.variety) ? `${lot.variety} Gesha` : lot.variety || "";
-const normalizedSearch = value => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-const varietyWords = value => normalizedSearch(value).match(/[\p{Letter}\p{Number}]+/gu) || [];
-const competitionTerms = {
-  "Cup of Excellence":"卓越杯", "National Winners":"国家优胜组",
-  Experimental:"实验处理组", Natural:"日晒组", Washed:"水洗组", Dry:"干法组", Wet:"湿法组",
-  "Washed + Honey":"水洗与蜜处理组", "Washed Processes":"水洗组", "Natural & Honey":"日晒与蜜处理组",
-  "Natural and Honey":"日晒与蜜处理组", "Honey - Natural":"蜜处理与日晒组",
-  "Traditional Washed Processes":"传统水洗组", "Traditional Honey & Natural Processes":"传统蜜处理与日晒组",
-  "Exotic Washed":"特别水洗组", "Exotic Natural & Honey":"特别日晒与蜜处理组",
-  "Exotic Natural and Honey":"特别日晒与蜜处理组", "Exotic Varieties":"特别品种组",
-  "One Of A Kind":"独特批次组", "Honduras Traditional":"洪都拉斯传统品种组",
-  "Honduras Traditional Varieties":"洪都拉斯传统品种组", "Parainema Variety":"帕莱内玛品种组",
-  "Parainema Catracha":"帕莱内玛品种组", "Honduras Exotic":"洪都拉斯特别品种组",
-  "Categoría Procesos":"特别处理组", "Otros Especiales":"其他特别组",
-  "Categoría de Lavados":"水洗组", "Categoría Honeys":"蜜处理组", "Categoría Naturales":"日晒组",
-};
-const lotTerms = new Map(Object.entries(competitionTerms).map(([term, name]) => [normalizedSearch(term), name]));
-const bilingualLotTerm = term => {
-  const translation = term && lotTerms.get(normalizedSearch(term));
-  return translation ? `${translation}（${term}）` : term;
-};
-const lotProcessWords = new Map([
-  ["washed","水洗"],["lavado","水洗"],["natural","整果干法"],["honey","蜜处理"],["experimental","实验性处理"],
-  ["wet hulled","湿刨"],["pulped natural","去皮日晒"],["fermentation","发酵"],["mezcla","混合"],
-]);
-function bilingualProcessLabel(value) {
-  const translation = lotProcessWords.get(normalizedSearch(value));
-  return translation ? `${translation}（${value}）` : value;
-}
-
-const varietyTradeNames = new Map([
-  ["geisha","瑰夏"],["gesha","瑰夏"],["typica","铁皮卡"],["tipica","铁皮卡"],["bourbon","波旁"],["borbon","波旁"],
-  ["caturra","卡杜拉"],["catuai","卡杜艾"],["pacamara","帕卡马拉"],["pacas","帕卡斯"],
-  ["castillo","卡斯蒂略"],["maragogipe","马拉戈吉佩"],["java","爪哇"],["mezcla","混合"],
-]);
-function lotVarietyName(value) {
-  const translation = value && varietyTradeNames.get(normalizedSearch(value));
-  return translation ? `${translation}（${value}）` : value;
-}
-
-async function renderLots(target, type, raw) {
-  const startingHash = location.hash;
-  const intro = heading("咖啡批次档案", "按产地、品种、处理法和届次检索。名次和杯测分数对应各届赛事的原始分组。");
-  target.innerHTML = intro + '<p class="note" role="status">正在读取批次档案…</p>';
-  let lots;
-  try {
-    lotRegister ??= readLotRegister(fetchJSON, atlas.lotEditions).then(rows => rows.map(lot => ({
-      ...lot, key:estateKey(lot),
-      search:normalizedSearch([
-        lot.farm, lot.producer, lot.locality, lotText(lot), lotVarietyName(lot.variety), lot.processLabel && bilingualProcessLabel(lot.processLabel), bilingualLotTerm(lot.group),
-        lot.year, bilingualLotTerm(lot.category), countries.get(lot.iso).name, countries.get(lot.iso).en,
-        lot.origin ? placeNames(records.get(lot.origin)) : "",
-      ].filter(Boolean).join(" ")),
-    })));
-    lots = await lotRegister;
-  } catch {
-    lotRegister = undefined;
-    if (location.hash === startingHash) {
-      target.innerHTML = intro + '<p class="error-box" role="alert">批次档案载入失败。</p><button class="button" type="button" id="retry-lots">重新载入</button>';
-      $("#retry-lots").onclick = () => renderLots(target, type, raw);
-    }
-    return;
-  }
-  if (location.hash !== startingHash) return;
-
-  let decoded = "";
-  try { decoded = decodeURIComponent(raw || ""); } catch { decoded = ""; }
-  const estate = type === "estate" ? decoded : "";
-  const origin = type === "origin" ? records.get(raw) : null;
-  const selected = lots.find(lot => lot.id === type);
-  const edition = type === "edition" && Object.hasOwn(atlas.sources, raw) ? raw : "";
-  const varietyName = type === "variety" ? decoded.trim() : "";
-  const requestedVariety = varietyWords(varietyName);
-  const context = estate || selected?.key;
-  const scope = context ? lots.filter(lot => lot.key === context)
-    : selected ? [selected]
-    : origin ? lots.filter(lot => lot.origin === origin.id)
-    : edition ? lots.filter(lot => lot.source === edition)
-    : requestedVariety.length ? lots.filter(lot => {
-      const cultivar = varietyWords(`${lotText(lot)} ${lotVarietyName(lot.variety) || ""}`);
-      return requestedVariety.every(word => cultivar.includes(word));
-    }) : lots;
-  if (selected && scope.length > 1) scope.sort((a, b) => Number(b === selected) - Number(a === selected));
-  const editionInfo = atlas.lotEditions[edition];
-  const editionTitle = editionInfo ? `${countries.get(editionInfo.iso).name} ${editionInfo.year} · 卓越杯` : edition && atlas.sources[edition][0];
-  const title = selected ? lotName(selected) : scope[0] && estate ? lotName(scope[0])
-    : origin?.name || editionTitle || varietyName;
-  const frequencies = new Map();
-  for (const lot of lots) {
-    if (lot.key) frequencies.set(lot.key, (frequencies.get(lot.key) || 0) + 1);
-  }
-  const displayRow = lot => {
-    const country = countries.get(lot.iso);
-    const place = records.get(lot.origin);
-    const processLinks = lot.processes?.map(id =>
-      `<a class="chip lot-process" href="#process/${id}">${escape(methods.get(id).name)}</a>`).join("");
-    const rank = lot.rankLabel && (/^\d+$/.test(lot.rankLabel) ? `第 ${lot.rankLabel} 名` : `批次 ${lot.rankLabel}`);
-    const marker = lot.auctionOnly ? "公开拍卖表" : lot.group === "National Winners" ? "国家优胜" : "";
-    const group = [lot.group, lot.category !== lot.group && lot.category].filter(Boolean).map(bilingualLotTerm).join(" · ");
-    return `<article class="lot-row${selected?.id === lot.id ? " lot-selected" : ""}" ${selected?.id === lot.id ? 'aria-current="true"' : ""}>
-      <div><h3><a href="#lots/${lot.id}">${escape(lotName(lot))}</a></h3>
-        ${lot.farm && lot.producer ? `<p class="note">${escape(lot.producer)}</p>` : ""}
-        <p class="note">${escape([country.name, lot.locality].filter(Boolean).join(" · "))}</p>
-        ${lot.altitudeM ? `<p class="note">批次海拔 ${format(lot.altitudeM)} m</p>` : ""}
-        ${!context && frequencies.get(lot.key) > 1 ? `<a class="lot-related" href="${estatePath(lot)}">同庄园 · ${frequencies.get(lot.key)} 条 ↗</a>` : ""}</div>
-      <div><span class="lot-label">品种原名</span>${lot.variety
-        ? `<a class="lot-variety" href="#lots/variety/${safePath(lot.variety)}">${escape(lotVarietyName(lot.variety))}</a>` : '<p class="note">品种待考证</p>'}
-        <p class="note">${lot.processLabel ? escape(bilingualProcessLabel(lot.processLabel)) : "处理法待考证"}</p>
-        ${processLinks ? `<div class="lot-tags">${processLinks}</div>` : ""}</div>
-      <div><span class="lot-label">杯测与分组</span>
-        ${lot.score != null ? `<p class="lot-score">${lot.score.toFixed(2)}<span> 分</span></p>` : ""}
-        <p><a class="lot-edition" href="#lots/edition/${lot.source}">${escape(lot.year)}</a>${rank ? ` · ${escape(rank)}` : ""}</p>
-        <p class="note">${escape(group)}${marker ? ` · ${marker}` : ""}</p></div>
-      <div>${place ? `<a class="lot-map" href="${regionPath(place.id)}">${escape(place.name)} ↗</a>`
-        : `<a class="lot-map" href="${countryPath(lot.iso)}">${escape(country.name)} ↗</a>`}${evidence([lot.source])}</div>
-    </article>`;
-  };
-  const methodIds = [...new Set(scope.flatMap(lot => lot.processes || []))];
-  const known = scope.filter(lot => lot.processLabel).length;
-  const countryOptions = [...new Set(scope.map(lot => lot.iso))].map(iso => countries.get(iso))
-    .sort((a, b) => a.name.localeCompare(b.name, "zh"));
-  const yearOptions = [...new Set(scope.map(lot => lot.year))].sort((a, b) => b.localeCompare(a));
-  target.innerHTML = (title ? heading(escape(title), context ? `同庄园、同登记地点的 ${scope.length} 条公开记录。`
-    : varietyName ? "按原表中的品种名称匹配。使用下方筛选比较产地和处理法。"
-    : editionInfo ? escape(atlas.sources[edition][0])
-    : "档案保留赛事分组、原始称谓和实录字段。") : intro) +
-    `<div class="lot-scope"><p><b>${format(scope.length)}</b> 条批次记录 <span>· ${format(known)} 条公开了处理法</span></p>
-    ${scope === lots ? `<span>${countryOptions.length} 个国家和地区 · ${Object.keys(atlas.lotEditions).length + 1} 届赛事</span>`
-      : '<a class="button" href="#lots">全部批次</a>'}</div>
-    <div class="lot-tools">
-      <label>搜索<input id="lot-search" type="search" placeholder="庄园、产地、品种或处理名称"></label>
-      ${countryOptions.length > 1 ? `<label>产地<select id="lot-country"><option value="">全部产地</option>${countryOptions.map(country =>
-        `<option value="${country.iso}">${escape(country.name)}</option>`).join("")}</select></label>` : ""}
-      ${yearOptions.length > 1 ? `<label>年份<select id="lot-year"><option value="">全部年份</option>${yearOptions.map(year =>
-        `<option>${escape(year)}</option>`).join("")}</select></label>` : ""}
-      <label>处理法<select id="lot-process"><option value="">全部处理法</option>${methodIds.map(id =>
-        `<option value="${id}">${escape(methods.get(id).name)}</option>`).join("")}
-        ${scope.some(lot => lot.processLabel && !lot.processes?.length) ? '<option value="other">其他原始称谓</option>' : ""}
-        ${known < scope.length ? '<option value="unknown">待考证</option>' : ""}</select></label>
-    </div>
-    <p id="lot-count" class="note" aria-live="polite"></p><div class="lot-list" id="lot-list"></div><div class="cards-tools" id="lot-more"></div>`;
-  const search = $("#lot-search");
-  const country = $("#lot-country");
-  const year = $("#lot-year");
-  const process = $("#lot-process");
-  if (type === "country" && country && countries.has(raw)) country.value = raw;
-  if (type === "process" && methodIds.includes(raw)) process.value = raw;
-  let visible = 24;
-  function show() {
-    const terms = normalizedSearch(search.value.trim()).split(/\s+/).filter(Boolean);
-    const selectedCountry = country?.value;
-    const selectedYear = year?.value;
-    const selectedProcess = process.value;
-    const matches = scope.filter(lot => (!selectedCountry || lot.iso === selectedCountry) &&
-      (!selectedYear || lot.year === selectedYear) &&
-      (!selectedProcess || lot.processes?.includes(selectedProcess) ||
-        (selectedProcess === "unknown" && !lot.processLabel) ||
-        (selectedProcess === "other" && lot.processLabel && !lot.processes?.length)) &&
-      terms.every(term => lot.search.includes(term)));
-    const placeCount = new Set(matches.map(lot => lot.iso)).size;
-    $("#lot-count").textContent = `${format(matches.length)} 条匹配${placeCount > 1 ? ` · ${placeCount} 个国家和地区` : ""}`;
-    $("#lot-list").innerHTML = matches.slice(0, visible).map(displayRow).join("") || empty("暂无匹配批次。");
-    $("#lot-more").innerHTML = visible < matches.length ? '<button class="button" type="button">显示更多批次</button>' : "";
-    $("#lot-more button")?.addEventListener("click", () => { visible += 24; show(); });
-  }
-  const filter = () => { visible = 24; show(); };
-  search.oninput = filter;
-  for (const select of [country, year, process]) if (select) select.onchange = filter;
-  show();
-}
-
 const varietyForms = {
   landrace:"地方群体", traditional:"传统栽培群", cultivar:"栽培品种", line:"选系", material:"育种或种质材料",
   composite:"复合品种", f1:"一代杂交种", clone:"无性系", polyclonal:"多无性系品种", "local-name":"地方称谓",
@@ -558,6 +379,7 @@ const traitTranslations = {
 };
 const relationNames = { cross:"杂交组合", mutation:"自然突变", selection:"选育来源", ancestor:"已知祖代组成" };
 let varietyArchive;
+let unmountVarietyGraph;
 let varietyCompareIds = [];
 const varietyLink = id => `#varieties/${id}`;
 const varietyComparePath = ids => `#varieties/compare/${ids.join(",")}`;
@@ -590,7 +412,7 @@ function varietyTrait(record, field) {
 
 async function renderVarieties(target, chosen, raw) {
   const hash = location.hash;
-  const intro = heading("咖啡品种树", "Coffee Variety Tree · 从物种展开遗传群与育种类别，查看有来源的谱系和品种性状。");
+  const intro = heading("咖啡品种树", "Coffee Variety Tree · 从物种展开谱系，用可缩放图谱查看分类、已知亲本与选育关系。");
   target.innerHTML = intro + '<p class="note" role="status">正在读取品种树…</p>';
   let tree;
   try { tree = await getVarietyArchive(); } catch {
@@ -615,7 +437,8 @@ async function renderVarieties(target, chosen, raw) {
   const groupTitle = id => tree.groups[id]?.name || "遗传群待考证";
   const compareLinks = tree.compare.map(({name,ids}) => `<a class="chip" href="${varietyComparePath(ids)}">${escape(name)} ↗</a>`).join("");
   target.innerHTML = (selectSpecies ? heading(`${selectSpecies.name} <i>${selectSpecies.latin}</i>`, selectSpecies.text) : intro) +
-    `<div class="variety-presets"><h2>容易混淆的品种</h2><div class="citations">${compareLinks}</div></div>
+    `<section class="variety-graph" id="variety-graph" aria-label="咖啡品种交互图谱"><p class="note" role="status">正在加载图谱…</p></section>
+    <div class="variety-presets"><h2>容易混淆的品种</h2><div class="citations">${compareLinks}</div></div>
     ${selectSpecies?.id === "arabica" ? `<article class="card"><h2>祖先物种</h2><p>
       <a class="chip" href="#varieties/robusta">C. canephora · 罗布斯塔</a>
       <a class="chip" href="#varieties/eugenioides">C. eugenioides · 尤金尼奥伊德斯咖啡</a></p>${evidence(["arabica-genome"])}</article>` : ""}
@@ -626,6 +449,15 @@ async function renderVarieties(target, chosen, raw) {
       ${Object.entries(varietyForms).map(([id,name]) => `<option value="${id}">${name}</option>`).join("")}</select>
       ${selectSpecies ? '<a class="button" href="#varieties">全部物种与品种</a>' : ""}</div>
     <p id="variety-count" class="note" aria-live="polite"></p><div id="variety-list" class="variety-tree"></div>`;
+  const graph = $("#variety-graph");
+  import("./variety-graph.js").then(({ mountVarietyGraph }) => {
+    if (location.hash !== hash || !graph.isConnected) return;
+    unmountVarietyGraph = mountVarietyGraph(graph, tree, species, chosen === "graph" && tree.index.has(raw) ? raw : null, {
+      escape, evidence, forms:varietyForms,
+    });
+  }).catch(() => {
+    if (graph.isConnected) graph.textContent = "图谱暂时无法载入。可以在下方检索品种。";
+  });
   const search = $("#variety-search");
   const formSelect = $("#variety-form");
   function show() {
@@ -687,7 +519,7 @@ function renderVarietyDossier(target, tree, record) {
       ${evidence(record.sources.slice(0,1))}</section>
     <section class="dossier-section"><h3>产地与批次记录</h3><div class="citations">${locations.map(region =>
       `<a class="chip" href="${regionPath(region.id)}">${escape(region.name)} ↗</a>`).join("")}
-      <a class="button" href="#lots/variety/${safePath(record.en.split(" (")[0])}">查找同名批次 ↗</a>
+      <a class="button" href="#varieties/graph/${record.id}">在关系图中查看 ↗</a>
       ${locations.length > 1 ? '<button class="button" id="variety-place-compare" type="button">比较这些产地</button>' : ""}</div></section>`;
   $("#variety-add").onclick = () => {
     varietyCompareIds = [...new Set([record.id, ...varietyCompareIds])].slice(0,4);
@@ -778,7 +610,10 @@ function renderProcess(target, chosen) {
       (!group || method.group === group) && isMatch(`${method.name} ${method.en} ${method.aliases.join(" ")} ${method.body}`, query));
     const cases = estates.filter(item => (!kind || item.methods.some(id => methods.get(id).kind === kind)) &&
       (!group || item.methods.some(id => methods.get(id).group === group)) &&
-      isMatch([item.name,item.en,item.scope,item.record].join(" "), query));
+      isMatch([item.name,item.en,item.scope,item.record,...item.methods.flatMap(id => {
+        const method = methods.get(id);
+        return [method.name, method.en, ...method.aliases];
+      })].join(" "), query));
     $("#process-count").textContent = `${results.length} 个工艺条目${cases.length ? ` · ${cases.length} 个庄园或处理站实例` : ""}`;
     $("#process-estates").innerHTML = cases.length ? `<details class="process-estates"${query ? " open" : ""}>
       <summary>庄园与处理站实例　${cases.length} 条</summary>${renderProcessingCases(cases)}</details>` : "";
@@ -787,8 +622,8 @@ function renderProcess(target, chosen) {
       if (!items.length) return "";
       return `<section class="process-section"><h2>${escape(entry.name)}</h2><p class="note">${escape(entry.body)}</p>
         <div class="collection">${items.map(method => `<article class="card process-card">
-          <h2><a href="#process/${method.id}">${escape(method.name)} ↗</a></h2>
-          <p class="scope">${escape(method.en)}</p><p>${escape(method.body)}</p></article>`).join("")}</div></section>`;
+          <h3><a href="#process/${method.id}">${escape(method.name)} <span aria-hidden="true">↗</span></a></h3>
+          <p class="scope" lang="en">${escape(method.en)}</p><p>${escape(method.body)}</p></article>`).join("")}</div></section>`;
     }).join("") || (cases.length ? "" : empty("没有找到匹配工艺。"));
   }
   $("#process-query").oninput = $("#process-group").onchange = $("#process-kind").onchange = refresh;
@@ -835,7 +670,6 @@ async function renderProcessDetail(target, method) {
   const list = items => `<ul class="archive-list">${items.map(item => `<li>${escape(item)}</li>`).join("")}</ul>`;
   target.innerHTML = header +
     `<div class="cards-tools"><a class="button" href="#process">全部处理法</a>
-      ${atlas.lotProcesses[method.id] ? `<a class="button" href="#lots/process/${method.id}">查看使用此处理法的批次 ↗</a>` : ""}
       ${cases.length ? '<button class="button" id="jump-process-cases" type="button">查看庄园实例 ↓</button>' : ""}</div>
     <section class="process-banner process-intro"><div><p class="process-class">${processKinds[method.kind]}</p><h2>工序如何组成</h2><p>${escape(method.body)}</p></div>
       <p>别称 ${escape(method.aliases.join(" · "))}</p></section>
@@ -843,7 +677,7 @@ async function renderProcessDetail(target, method) {
       `<li><h3>${escape(title)}</h3><p>${escape(detail)}</p></li>`).join("")}</ol>
     <div class="collection process-notes"><article class="card"><h2>常见变体</h2>${list(profile.variants)}</article>
       <article class="card"><h2>相近做法的区别</h2>${list(profile.differences)}</article>
-      <article class="card"><h2>阅读批次时要核对</h2>${list(profile.checks)}${evidence([...new Set([...method.sources, ...profile.sources])])}</article></div>
+      <article class="card"><h2>阅读出品资料时要核对</h2>${list(profile.checks)}${evidence([...new Set([...method.sources, ...profile.sources])])}</article></div>
     ${related.size ? `<div class="citations process-links" aria-label="相关工艺条目">${[...related].map(id =>
       `<a class="chip" href="#process/${id}">${escape(methods.get(id).name)} ↗</a>`).join("")}</div>` : ""}
     ${cases.length ? `<section class="process-section" id="process-cases"><h2>庄园与处理站实例</h2>${renderProcessingCases(cases)}</section>` : ""}
@@ -973,16 +807,16 @@ async function renderSources(target, chosen) {
     <article class="card"><h2>地形的读法</h2><p>三维图使用 Mapzen Terrarium 数字高程数据，按产地重采样为 49 或 71 行。三维图默认垂直放大两倍，可调整为实地比例。剖面、图例和点读数显示原始高程的近似值。</p>${evidence(["world","dem"])}</article>
     <article class="card"><h2>资料可信度</h2><p><b>已交叉验证</b> 同一事实由两份列出的可靠资料共同支持。<br><b>有来源</b> 有可追溯资料，适用范围见条目。<br><b>待考证</b> 目前缺少足以填写该字段的来源。</p>
     <p><a class="chip" href="./data/open-origins.json" download>具名产区数据</a> <a class="chip" href="./data/primary-dossiers.json" download>原始资料档案数据</a> <a class="chip" href="./data/data-credits.txt">数据许可</a></p></article></div>
-    <article class="card process-section"><h2>批次与届次</h2><p>目前收录 Anacafé 区域赛和 Cup of Excellence 公开结果。拍卖分包编号、杯测分数、产地与处理称谓按原表存档。组合处理只链接明确提及的工序。</p>
-    <div class="citations"><a class="chip" href="./data/lot-register.json" download>Anacafé 批次</a><a class="chip" href="./data/coe-lots.json" download>Cup of Excellence 批次</a><a class="chip" href="./data/coe-editions.json" download>赛事和来源索引</a></div></article>
     <div class="detail-tabs">${chosen ? '<a class="button" href="#sources">全部来源</a>' : '<strong>档案来源</strong>'}</div>
     <div class="collection">${Object.keys(atlas.sources).filter(id => !chosen || chosen === id).map(id =>
       `<article class="card source-card" id="evidence-${id}">${sourceCard(id)}</article>`).join("")}</div>`;
 }
 
 function route() {
+  unmountVarietyGraph?.();
+  unmountVarietyGraph = undefined;
   const [page, type, raw] = location.hash.slice(1).split("/");
-  const isMap = !["varieties","process","lots","calendar","compare","sources"].includes(page);
+  const isMap = !["varieties","process","calendar","compare","sources"].includes(page);
   $("#map-page").hidden = !isMap;
   $("#knowledge").hidden = isMap;
   document.querySelectorAll(".topnav a").forEach(link => {
@@ -1012,13 +846,17 @@ function route() {
   } else {
     ++terrainRequest;
     const target = $("#knowledge");
-    const renderer = { varieties: renderVarieties, process: renderProcess, lots: renderLots, calendar: renderCalendar, compare: renderCompare, sources: renderSources };
+    const renderer = { varieties: renderVarieties, process: renderProcess, calendar: renderCalendar, compare: renderCompare, sources: renderSources };
     renderer[page](target, type, raw);
   }
   if (oldPage && (oldPage !== (isMap ? "map" : page) || window.scrollY > $("#stage").offsetTop)) window.scrollTo(0, 0);
   oldPage = isMap ? "map" : page;
 }
 
+$("#open-atlas").onclick = () => {
+  $(".atlas").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  $("#geography").focus({ preventScroll:true });
+};
 $("#zoom-in").onclick = () => (mode === "terrain" ? terrain : map).zoom(1.35);
 $("#zoom-out").onclick = () => (mode === "terrain" ? terrain : map).zoom(1 / 1.35);
 $("#reset").onclick = () => (mode === "terrain" ? terrain : map).reset();

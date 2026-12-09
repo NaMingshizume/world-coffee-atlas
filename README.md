@@ -16,7 +16,7 @@ py -3.12 -m http.server 8043 --bind 127.0.0.1 --directory dist
 
 处理法的分类和索引在 `processes.json`。工序、变体及带来源的庄园案例在按需读取的 `process-dossiers.json`。品种树的关系和对照预设在 `variety-tree.json`，名录性状在 `variety-dossiers.json`。安装 lxml 后可运行 `py -3.12 scripts/import-variety-dossiers.py <本地快照目录> --refresh` 刷新公开名录资料。
 
-`primary-dossiers.json` 以产区 ID 关联机构资料、登记名称和采收记录。同阶段可以保留多个采收范围，每条各带来源。批次页按需读取 `lot-register.json` 和 `coe-lots.json`，来源与届次索引在 `coe-editions.json`。档案保留 Anacafé 与 Cup of Excellence 的原始称谓、赛事分组、分数和分包编号。仅在来源给出可对照产区名时关联具名产区。公开拍卖表缺失的字段保留为空。
+`primary-dossiers.json` 以产区 ID 关联机构资料、登记名称和采收记录。同阶段可以保留多个采收范围，每条各带来源。既有竞赛记录保存在 `archive/competition/`，与网站部署目录分开。档案保留 Anacafé 与 Cup of Excellence 的原始称谓、赛事分组、分数和分包编号。仅在来源给出可对照产区名时关联具名产区。公开拍卖表缺失的字段保留为空。
 
 可用 `py -3.12 scripts/import-anacafe-lots.py <原始HTML文件>` 重建 Anacafé 数据。安装 lxml 后运行 `py -3.12 scripts/import-coe-lots.py <本地快照目录> --refresh`，从主办方索引下载缺少的届次快照并重建 Cup of Excellence 数据。省略 `--refresh` 时使用本地快照，`--from-year` 可限定下载届次。
 

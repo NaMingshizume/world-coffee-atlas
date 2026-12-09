@@ -70,7 +70,7 @@ if __name__ == "__main__":
     parser.add_argument("html", type=Path)
     args = parser.parse_args()
     lots = import_tables(args.html.read_text(encoding="utf-8-sig"))
-    output = Path(__file__).resolve().parents[1] / "dist/data/lot-register.json"
+    output = Path(__file__).resolve().parents[1] / "archive/competition/lot-register.json"
     records = ",\n".join(f"  {json.dumps(record, ensure_ascii=False)}" for record in lots)
     output.write_text(f"[\n{records}\n]\n", encoding="utf-8")
     print(f"Imported {len(lots)} published competition records")

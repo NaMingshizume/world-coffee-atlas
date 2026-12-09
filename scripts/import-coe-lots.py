@@ -281,7 +281,7 @@ def main(path):
         bundles[source] = encoded
     index["originCounts"] = dict(sorted(origin_counts.items()))
     index["processCounts"] = dict(sorted(process_counts.items()))
-    data = ROOT / "dist" / "data"
+    data = ROOT / "archive" / "competition"
     write_json(data / "coe-editions.json", index)
     write_json(data / "coe-lots.json", {"fields": FIELDS, "editions": bundles})
     print(f"{sum(counts.values())} rows across {len(bundles)} editions and {len(counts)} origins by country/area")

@@ -19,7 +19,6 @@
       <a href="#map" data-page="map">产区地图</a>
       <a href="#varieties" data-page="varieties" title="Coffee Variety Tree">品种树</a>
       <a href="#process" data-page="process">处理法</a>
-      <a href="#lots" data-page="lots">批次档案</a>
       <a href="#calendar" data-page="calendar">季节日历</a>
       <a href="#compare" data-page="compare">风土对照</a>
     </nav>
@@ -29,14 +28,20 @@
   <main>
     <section id="map-page">
       <div class="hero shell">
-        <div>
-          <div class="overline"><i></i> TERROIR FIRST <span>风土至上</span></div>
-          <h1>从一片土地，<em>读懂一杯咖啡。</em></h1>
-        </div>
-        <div class="hero-meta">
-          <p>沿地图走进咖啡产区，查看三维地形、种植分布、品种和采后工序。</p>
+        <div class="hero-copy">
+          <h1>从一片土地，<br><em>读懂一杯咖啡。</em></h1>
+          <p>从世界地图进入咖啡产区，在三维地形、品种谱系与采后工序之间探索。</p>
+          <div class="hero-actions">
+            <button type="button" class="button primary" id="open-atlas">浏览产区地图 <span aria-hidden="true">↓</span></button>
+            <a class="button" href="#varieties">打开品种树 <span aria-hidden="true">↗</span></a>
+          </div>
           <div class="coverage-summary" id="coverage-summary" aria-label="目录覆盖"></div>
         </div>
+        <figure class="hero-photo">
+          <img src="./photos/haraz.webp" width="1000" height="613" alt="也门哈拉兹山间层层叠叠的农业梯田" fetchpriority="high">
+          <figcaption><a href="#map/region/haraz"><strong>也门 · 哈拉兹</strong><small>Haraz Mountains, Yemen</small></a>
+            <a href="#sources/haraz-photo" class="hero-credit">照片来源</a></figcaption>
+        </figure>
       </div>
       <div class="atlas shell">
         <section class="mapbox" aria-label="交互式咖啡地图">
@@ -64,7 +69,6 @@
       <section class="explore shell" aria-label="继续探索">
         <a href="#varieties"><span>品种树</span><small>查看遗传群与育种关系</small><b aria-hidden="true">↗</b></a>
         <a href="#process"><span>处理法档案</span><small>按工序阅读采后路线</small><b aria-hidden="true">↗</b></a>
-        <a href="#lots"><span>批次档案</span><small>查找庄园与处理记录</small><b aria-hidden="true">↗</b></a>
         <a href="#calendar"><span>季节日历</span><small>按月份查阅采收记录</small><b aria-hidden="true">↗</b></a>
         <a href="#compare"><span>风土对照</span><small>并排阅读产地证据</small><b aria-hidden="true">↗</b></a>
       </section>
