@@ -40,7 +40,7 @@
     "wcr-t5296": {"form":"line","origin":"维拉萨奇与东帝汶杂交种 CIFC 832/2 的杂交材料。多个后续选系来自 T5296。"},
     "wcr-cuscatleco": {"form":"line","origin":"萨尔瓦多育种。源于 T5296 后代选育。"},
     "wcr-centroamericano": {"form":"f1","origin":"中美洲合作育种项目。T5296 与鲁梅苏丹杂交的一代。"},
-    "wcr-s795": {"form":"line","origin":"印度育种，S.288 与肯特杂交。"},
+    "wcr-s795": {"form":"line","group":"other-introgression","origin":"印度育种，S.288 与 Kent 杂交；S.288 带有 C. liberica 渗入背景，因此 WCR 将 S.795 归为其他渗入材料。"},
     "wcr-pache": {"form":"cultivar","origin":"危地马拉发现的铁皮卡自然突变。"},
     "wcr-tekisic": {"form":"line","origin":"萨尔瓦多波旁群体连续选育所得。"},
     "wcr-batian": {"form":"composite","origin":"肯尼亚复合育种品种，资料列有多个祖代材料。"},
@@ -125,9 +125,14 @@
     {"name":"波旁与粉波旁","ids":["bourbon","pink-bourbon-name"]},
     {"name":"帕卡斯、象豆与帕卡马拉","ids":["wcr-pacas","wcr-maragogipe","wcr-pacamara"]},
     {"name":"卡蒂姆与萨奇姆的代表品系","ids":["wcr-catimor-129","wcr-iapar-59","castillo"]},
+    {"name":"印度育种谱系：S.795 与 Sln.6","ids":["wcr-s795","wcr-sln-6"]},
     {"name":"罗布斯塔无性系","ids":["wcr-bp-534","wcr-tr4","wcr-kr-1"]}
   ],
   "sources": {
+    "reference-wcr-s795": ["S.795 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"谱系 S.288 × Kent；S.288 属于 C. liberica 渗入材料；S.795 的分类和历史","https://varieties.worldcoffeeresearch.org/varieties/s795"],
+    "reference-wcr-sl34": ["SL34 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"SL34 的 Typica-like 遗传背景、French Mission 标签及其不确定性","https://varieties.worldcoffeeresearch.org/varieties/sl34"],
+    "reference-wcr-batian": ["Batian · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"复合品种祖代构成与选育历史","https://varieties.worldcoffeeresearch.org/varieties/batian"],
+    "reference-wcr-java": ["Java · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"埃塞俄比亚来源群体、爪哇引种及喀麦隆选育史","https://varieties.worldcoffeeresearch.org/varieties/java"],
     "wcr-lineage-guide": ["咖啡品种的谱系和亲本关系 · Lineage & Parentage","世界咖啡研究组织（WCR）","研究机构分类指南","2024","亲本、种群和连续选育关系的读法","https://cdn2.assets-servd.host/worldcoffee-research/production/documents/Poster-explainer.pdf#page=5"],
     "wcr-arabica-groups": ["阿拉比卡品种目录 · Arabica Varieties","世界咖啡研究组织（WCR）","研究机构品种目录",null,"传统群、渗入群、地方群体和杂交类型定义","https://varieties.worldcoffeeresearch.org/arabica/varieties"],
     "wcr-kasp": ["阿拉比卡遗传标记参考材料 · KASP Reference Panel","世界咖啡研究组织（WCR）","研究材料背景","2023","参考品种及其遗传背景和育种关系","https://worldcoffeeresearch.org/resources/arabica-ldp-snp-marker-panel"],
