@@ -60,7 +60,10 @@
     "siaf-embrapa":["自生低氧与酵母接种对咖啡种子的影响","Embrapa 学术资料库","同行评审试验","2022","整果与去皮样本的自生低氧发酵。","https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1148954/1/Influence-of-anaerobic-fermentation-and-yeast-inoculation-on-the-viability.pdf#page=1"],
     "hacienda-sonora":["庄园处理方式 · Our Process","Hacienda Sonora","庄园第一手资料",null,"庄园称其微型处理厂采用 honey 和 natural 方法；未披露特定出品批次参数。","https://www.sonoracoffee.com/home"],
     "socorro-waterless":["埃尔索科罗庄园节水湿处理","Fratello Coffee","采购方庄园记录",null,"危地马拉帕伦西亚埃尔索科罗庄园的无水去皮与水循环。","https://www.fratellocoffee.com/blogs/blog/el-socorro"],
-    "kenya-skin-drying":["肯尼亚咖啡可持续生产手册","Global Coffee Platform","区域技术手册","2021","终洗后湿羊皮豆的表干与干燥床管理。","https://www.globalcoffeeplatform.org/wp-content/uploads/2021/03/KCS-MANUAL-review-03112020.pdf#page=92"]
+    "kenya-skin-drying":["肯尼亚咖啡可持续生产手册","Global Coffee Platform","区域技术手册","2021","终洗后湿羊皮豆的表干与干燥床管理。","https://www.globalcoffeeplatform.org/wp-content/uploads/2021/03/KCS-MANUAL-review-03112020.pdf#page=92"],
+    "caxambu-afro-honey":["Caxambu 与 Aracaçu 庄园","Fazenda Caxambu / COR Café","庄园第一手资料",null,"庄园列出多种主处理方式，并描述 Afro Honey 在木桶中处理鲜果、伴随鼓声；网页没有给出具体发酵参数。","https://www.corcafe.com.br/en/farms-1/caxambu-farm-and-araca%C3%A7u"],
+    "mio-estate-processes":["Mió 庄园处理方式","Mió Fazenda","庄园第一手资料",null,"庄园自述采用水洗、日晒、蜜处理及数种发酵标签；页面没有给出各标签的操作参数，也未说明 volcanic fermentation 的具体含义。","https://mio.cafe/"],
+    "granja-esperanza-processes":["咖啡处理与发酵 · Coffees","Café Granja La Esperanza","庄园／生产者第一手资料",null,"生产方称开展 Hybrid Wash、Natural、Honey 与创新发酵流程；网页未给出统一操作参数，X.O 与 Napoleon 名称未据此映射为具体方法。","https://cafegranjalaesperanza.com/pages/coffees"]
   },
   "methods":[
     {"id":"pectinase","name":"果胶酶辅助去胶","en":"Enzymatic Demucilaging / Pectinase","group":"prep","kind":"layer","base":["washed","ecomill"],"aliases":["酶法水洗","果胶酶去胶","酶解果胶"],"steps":"鲜果与分选 → 去皮 → 经注明的酶处理分解果胶 → 清洗 → 带羊皮层干燥 → 干磨生豆","body":"利用果胶分解酶辅助去胶。配方、适用条件和效果须对应具体研究或生产记录。","record":"酶来源、施加阶段、评估去胶的方法及后续清洗。","sources":["pectinase-study","cenicafe-eco"]},
