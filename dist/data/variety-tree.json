@@ -35,7 +35,6 @@
     "wcr-catuai": {"form":"cultivar","origin":"巴西 IAC 于 1949 年以黄果卡杜拉 × 新世界杂交，初编号 H-2077，经系谱选择后于 1972 年发布。矮生株型便于密植，植株较卡杜拉不那么紧凑；有红果与黄果类型及多个国家选系。WCR 提醒不同地区生产表现有差异，且该品种对叶锈易感。"},
     "wcr-mundo-novo": {"form":"cultivar","origin":"巴西圣保罗州 Mineiros do Tietê 发现的铁皮卡 × 波旁自然杂交后代；原植株种子在今 Urupês（旧称 Novo Mundo）播种并经选择，1943 年发现，IAC 于 1943–1952 年完成早期选系，1952 年起在巴西推广。植株高大、晚熟；WCR 记载它与卡杜拉杂交形成矮生的卡杜艾。"},
     "wcr-catimor-129": {"form":"line","origin":"从哥伦比亚选育的卡蒂姆材料中筛选，在非洲南部栽培。"},
-    "wcr-ipr-107": {"form":"cultivar","origin":"巴西巴拉那州育种品种，亲本为 IAPAR 59 与新世界 IAC 376-4（Mundo Novo IAC 376-4）；2010 年发布。按 WCR 名录，植株矮生紧凑、果实早熟，生豆粒径列为大；新世界则是高株、成熟期中等。抗叶锈表现要看病原小种和产区，不把名录描述当作免疫保证。","source":"ipr-107-release"},
     "wcr-iapar-59": {"form":"line","origin":"巴西巴拉那州育种项目中的萨奇姆相关材料。"},
     "wcr-parainema": {"form":"line","origin":"洪都拉斯咖啡研究所（IHCAFE）对 T5296 后代进行系谱选择，2004 年发布。WCR 归为萨奇姆相关材料；其目录记录为高叶锈抗性，并指出对部分 Meloidogyne spp. 抗性、对 Pratylenchus spp. 不抗。当地表现仍受锈菌群及环境影响。","source":"reference-wcr-parainema"},
     "wcr-t5296": {"form":"line","origin":"维拉萨奇与东帝汶杂交种 CIFC 832/2 的杂交材料。多个后续选系来自 T5296。"},
@@ -71,7 +70,11 @@
     "wcr-paraiso": {"form":"cultivar","group":"sarchimor","origin":"巴西 EPAMIG 与维索萨联邦大学选育；WCR 记载其谱系为 Catuaí Amarelo IAC 30 × 抗锈东帝汶杂交种 UFV 445-46，2008 年引入哥斯达黎加。","source":"reference-wcr-paraiso"},
     "wcr-s4808": {"form":"line","group":"other-introgression","origin":"印度中央咖啡研究所的进阶育种材料，来自 Catuaí × 东帝汶杂交种后代，当前仍属试验材料，WCR 记载尚未商业发布。","source":"reference-wcr-s4808"},
     "wcr-sl14": {"form":"line","origin":"肯尼亚斯科特农业实验室于 1936 年从标记为 Drought Resistant II 的单株选出。该材料于 1933 年在 Kabete 建苗，历史亲本记录已失；WCR 指遗传检测支持铁皮卡相关背景，具耐旱、耐冷特征。","source":"reference-wcr-sl14"},
-    "wcr-k7": {"form":"line","origin":"肯尼亚于 1936 年发布，R.H. Walker 从 French Mission 群体经五代选择；WCR 将其列为波旁相关，并记载其用于肯尼亚和坦桑尼亚育种。","source":"reference-wcr-k7"}
+    "wcr-k7": {"form":"line","origin":"肯尼亚于 1936 年发布，R.H. Walker 从 French Mission 群体经五代选择；WCR 将其列为波旁相关，并记载其用于肯尼亚和坦桑尼亚育种。","source":"reference-wcr-k7"},
+    "wcr-tr9": {"source":"reference-wcr-tr9","form":"clone","origin":"越南中部高原得乐省农场的开放授粉群体中选出母树，经 WASI 收集、比较及多点试验后于 2011 年获越南国家品种批准。WCR 记为刚果群克隆，豆粒大、晚熟；目录试验产量潜力为 5,000–6,000 kg/ha，约 500–800 米适宜，须与其他克隆混植。"},
+    "wcr-tr11": {"source":"reference-wcr-tr11","form":"clone","origin":"越南中部高原得乐省农场的开放授粉群体中选出母树，经 WASI 收集、比较及多点试验后于 2011 年获越南国家品种批准。WCR 记为刚果群高秆克隆，约 500–800 米适宜，须与其他克隆混植；目录描述其产量与杯质潜力高。"},
+    "wcr-tr4": {"source":"reference-wcr-tr4","form":"clone","origin":"越南中部高原得乐省农场发现的母树，经西原农业林业科学研究院（WASI）收集、比较和多点试验，2006 年获越南农业与农村发展部批准为国家品种。WCR 记为刚果群克隆；其目录试验产量潜力为 5,000–7,000 kg/ha，约 500–800 米适宜，需与其他克隆混植以利坐果。"},
+    "wcr-trs1": {"source":"reference-wcr-trs1","form":"polyclonal","origin":"WASI 以优良克隆配组并测试组合能力，2003 年建立多克隆种子园，随后在越南西原多地试验，2015 年获全国正式发布。其亲本克隆列为 TR4、TR9、TR11、TR12；本档案仅连至目录已登记的前三者。WCR 将其归为刚果群多克隆品种，适宜海拔约 400–900 米。"}
   },
   "additions": [
     {"id":"timor-hybrid","name":"东帝汶杂交种","en":"Timor Hybrid / Híbrido de Timor","species":"arabica","group":"other-introgression","form":"material","origin":"在东帝汶发现的自然杂交材料，带有 C. arabica 与 C. canephora 的遗传背景。具体育种记录通常区分材料编号。","sources":["timor-history"]},
@@ -133,7 +136,8 @@
     {"from":["s274","kent"],"to":"wcr-sln-6","type":"cross","source":"reference-wcr-sln-6"},
     {"from":["timor-832-1","caturra"],"to":"wcr-t5175","type":"cross","source":"reference-wcr-t5175"},
     {"from":["timor-832-1","caturra"],"to":"wcr-t8667","type":"cross","source":"reference-wcr-t8667"},
-    {"from":["bourbon"],"to":"wcr-venecia","type":"mutation","source":"reference-wcr-venecia"}
+    {"from":["bourbon"],"to":"wcr-venecia","type":"mutation","source":"reference-wcr-venecia"},
+    {"from":["wcr-tr4","wcr-tr9","wcr-tr11"],"to":"wcr-trs1","type":"ancestor","source":"reference-wcr-trs1"}
   ],
   "compare": [
     {"name":"铁皮卡、波旁与卡杜拉","ids":["typica","bourbon","caturra"]},
@@ -181,6 +185,10 @@
     "arabica-genome": ["阿拉比卡种的基因组和多样化历史 · Coffea arabica population genomics","Nature Genetics","同行评议基因组研究","2024","C. canephora 与 C. eugenioides 的祖先贡献","https://doi.org/10.1038/s41588-024-01695-w"],
     "pink-bourbon-testing": ["粉波旁样本的遗传鉴定 · Pink Bourbon","Cafe Imports","进口商委托样本检测","2023","受测的哥伦比亚粉波旁样本及其可能的遗传背景","https://www.cafeimports.com/north-america/blog/2023/09/26/pink-bourbon-cryptozoology-and-genetics-in-specialty-coffee/"],
     "reference-wcr-sl14": ["SL14 品种条目 · SL14","World Coffee Research","咖啡品种目录",null,"SL14 的选育史、铁皮卡相关遗传背景及耐旱耐冷特征","https://varieties.worldcoffeeresearch.org/varieties/sl14"],
-    "reference-wcr-k7": ["K7 品种条目 · K7","World Coffee Research","咖啡品种目录",null,"K7 的谱系、波旁相关背景及农艺特征","https://varieties.worldcoffeeresearch.org/varieties/k7"]
+    "reference-wcr-k7": ["K7 品种条目 · K7","World Coffee Research","咖啡品种目录",null,"K7 的谱系、波旁相关背景及农艺特征","https://varieties.worldcoffeeresearch.org/varieties/k7"],
+    "reference-wcr-tr4": ["TR4 品种条目 · TR4","世界咖啡研究组织（WCR）","研究机构品种目录",null,"选育史、谱系类型和目录农艺数据","https://varieties.worldcoffeeresearch.org/varieties/tr4"],
+    "reference-wcr-tr9": ["TR9 品种条目 · TR9","世界咖啡研究组织（WCR）","研究机构品种目录",null,"选育史、谱系类型和目录农艺数据","https://varieties.worldcoffeeresearch.org/varieties/tr9"],
+    "reference-wcr-tr11": ["TR11 品种条目 · TR11","世界咖啡研究组织（WCR）","研究机构品种目录",null,"选育史、谱系类型和目录农艺数据","https://varieties.worldcoffeeresearch.org/varieties/tr11"],
+    "reference-wcr-trs1": ["TRS1 品种条目 · TRS1","世界咖啡研究组织（WCR）","研究机构品种目录",null,"亲本克隆、2003 年种子园、2015 年发布史及目录农艺数据","https://varieties.worldcoffeeresearch.org/varieties/trs1"]
   }
 }
