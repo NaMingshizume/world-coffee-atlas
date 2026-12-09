@@ -85,6 +85,7 @@
     "wcr-h3": {"form":"f1","group":"non-introgressed-f1","origin":"由卡杜拉与 CATIE 收藏的埃塞俄比亚地方种质 E531 杂交形成的 F1。H3 属于中美洲早期 F1 育种计划，因叶锈易感未进入 2000 年后的最终选拔；部分早期试种农户仍持续栽培。WCR 提醒 F1 后代种子会性状分离，应通过无性繁殖保持性状。","source":"reference-wcr-h3"}
   },
   "additions": [
+    {"id":"cxr-congensis-canephora","name":"刚果小粒咖啡 × 罗布斯塔杂交材料","en":"C. congensis × C. canephora hybrid (CxR)","species":"robusta","group":"guinea-congensis","form":"material","origin":"WCR 将 CxR 释为 Coffea congensis × Robusta；这里作为育种谱系中的祖代材料索引，不代表单一编号或无性系。","sources":["wcr-robusta-list"]},
     {"id":"timor-hybrid","name":"东帝汶杂交种","en":"Timor Hybrid / Híbrido de Timor","species":"arabica","group":"other-introgression","form":"material","origin":"在东帝汶发现的自然杂交材料，带有 C. arabica 与 C. canephora 的遗传背景。具体育种记录通常区分材料编号。","sources":["timor-history"]},
     {"id":"timor-832-2","name":"东帝汶杂交材料 832/2","en":"Timor Hybrid CIFC 832/2","species":"arabica","group":"other-introgression","form":"line","origin":"在萨奇姆相关育种资料中出现的东帝汶杂交材料。","sources":["reference-wcr-t5296","reference-wcr-iapar-59"]},
     {"id":"timor-832-1","name":"东帝汶杂交材料 832/1","en":"Timor Hybrid 832/1","species":"arabica","group":"other-introgression","form":"line","origin":"危地马拉咖啡协会 14 的亲本谱系中记载的材料之一。","sources":["reference-wcr-anacafe-14"]},
@@ -103,6 +104,9 @@
     {"id":"colombia-variety","name":"哥伦比亚品种","en":"Variedad Colombia","species":"arabica","group":"other-introgression","form":"composite","origin":"Cenicafé 由卡杜拉与东帝汶杂交种后代连续选择形成的复合品种。与卡斯蒂略共享育种策略和亲本类别，但来自各自选出的后代材料，不能视为同一品种。","sources":["reference-cenicafe-colombia-castillo"]}
   ],
   "links": [
+    {"from":["cxr-congensis-canephora"],"to":"wcr-sln-1-r","type":"ancestor","source":"reference-wcr-sln-1-r"},
+    {"from":["cxr-congensis-canephora"],"to":"wcr-sln-2-r","type":"ancestor","source":"reference-wcr-sln-2-r"},
+    {"from":["wcr-sln-1-r"],"to":"wcr-sln-3-r","type":"ancestor","source":"reference-wcr-sln-3-r"},
     {"from":["bourbon"],"to":"caturra","type":"mutation","source":"reference-caturra"},
     {"from":["bourbon"],"to":"wcr-pacas","type":"mutation","source":"reference-wcr-pacas"},
     {"from":["bourbon"],"to":"wcr-villa-sarchi","type":"mutation","source":"reference-wcr-villa-sarchi"},
