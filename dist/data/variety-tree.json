@@ -23,7 +23,7 @@
     "bourbon": {"form":"traditional","origin":"传统栽培材料。经也门传到波旁岛，今留尼汪，再传播到非洲及美洲。"},
     "caturra": {"form":"cultivar","origin":"在巴西发现的波旁自然突变，经巴西农艺研究所选育。"},
     "sl28": {"form":"line","origin":"肯尼亚斯科特农业实验室从坦噶尼喀抗旱材料中选出。遗传检测支持波旁相关背景。"},
-    "sl34": {"form":"line","origin":"肯尼亚斯科特农业实验室选出。WCR 记载铁皮卡相关背景，确切亲本未确认。"},
+    "sl34": {"form":"line","origin":"肯尼亚斯科特农业实验室选出，原树标签为 French Mission；WCR 指出该标签对应的来源故事可能有误，遗传检测支持铁皮卡相关背景，确切亲本未确认。"},
     "ruiru11": {"form":"composite","origin":"肯尼亚开发的复合杂交材料。母本为卡蒂姆类，父本来自多个材料的多代杂交，包含 SL28、K7、N39 和鲁梅苏丹等。"},
     "gesha": {"form":"material","origin":"埃塞俄比亚种质，经东非和中美洲收藏引种系统传入巴拿马。WCR 品种条目对应流传的 T2722 材料。"},
     "castillo": {"form":"composite","group":"other-introgression","origin":"哥伦比亚 Cenicafé 从卡杜拉与东帝汶杂交种的后代选出并组合多个品系。","source":"castillo-pedigree","traits":{"stature":"Dwarf/Compact","rust":"Resistant breeding lines"}},
