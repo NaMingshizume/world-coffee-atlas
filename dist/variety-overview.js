@@ -60,6 +60,7 @@ export function renderVarietyOverview(overview, tree, escape, evidence) {
         <button class="button" type="button" data-clear-branch hidden>取消高亮</button>
       </div>
     </div>
+    <section class="family-focus" aria-labelledby="family-focus-title" tabindex="-1" hidden></section>
     <div class="family-stage">
       <svg class="family-connections" aria-hidden="true">
         <defs>
@@ -69,7 +70,7 @@ export function renderVarietyOverview(overview, tree, escape, evidence) {
         <g class="family-taxonomy"></g><g class="family-lineage"></g>
       </svg>
       <div class="variety-root">
-        <div><h2>咖啡属</h2><i lang="la">Coffea</i></div>
+        <div><h2 tabindex="-1">咖啡属</h2><i lang="la">Coffea</i></div>
         <p>${taxa.length} 个物种 <span>·</span> ${tree.records.length} 项材料 <span>·</span> ${tree.links.length} 组谱系记录</p>
       </div>
       <div class="family-species-row">${speciesOrder.map(renderSpecies).join("")}</div>
@@ -86,8 +87,35 @@ export function renderVarietyOverview(overview, tree, escape, evidence) {
   </section>`;
 }
 
-export function mountVarietyOverview(host, overview) {
+function renderFamilyFocus(overview, branch, escape) {
+  function group(edges, flow, title) {
+    if (!edges.length) return "";
+    const items = edges.map(({from,to,links}) => {
+      const neighbor = overview.branches.get(flow === "incoming" ? from : to);
+      return `<li><button type="button" class="family-focus-node" data-branch="${escape(neighbor.id)}">
+        <strong>${escape(neighbor.name)}</strong><small>${links.length} 组谱系记录</small>
+      </button></li>`;
+    }).join("");
+    return `<section class="family-focus-group ${flow}">
+      <h3>${title}</h3><ul>${items}</ul>
+    </section>`;
+  }
+  const sources = overview.crossings.filter(edge => edge.to === branch.id);
+  const targets = overview.crossings.filter(edge => edge.from === branch.id);
+  return `${group(sources, "incoming", "来源分支")}
+    <div class="family-focus-current">
+      <h2 id="family-focus-title">${escape(branch.name)}</h2>
+      <p><span lang="en">${escape(branch.en)}</span> · ${branch.records.length} 项材料</p>
+    </div>
+    ${group(targets, "outgoing", "指向的分支")}
+    ${!sources.length && !targets.length ? '<p class="family-focus-empty note">暂无跨分支连线。可以打开分支谱系，查看本分支的材料与记录。</p>' : ""}`;
+}
+
+
+export function mountVarietyOverview(host, overview, escape) {
   const stage = host.querySelector(".family-stage");
+  const focusView = host.querySelector(".family-focus");
+  const mobile = matchMedia("(max-width:760px)");
   const svg = stage.querySelector("svg");
   const root = stage.querySelector(".variety-root");
   const taxLayer = svg.querySelector(".family-taxonomy");
@@ -107,7 +135,7 @@ export function mountVarietyOverview(host, overview) {
   let active;
   let branchBoxes, routeBounds, allRoutes;
   function showRoutes() {
-    if (!allRoutes) return;
+    if (!allRoutes || stage.hidden) return;
     if (!active) {
       paths.forEach((path,index) => path.setAttribute("d", allRoutes[index]));
       return;
@@ -117,7 +145,8 @@ export function mountVarietyOverview(host, overview) {
     selected.forEach((path,index) => path.setAttribute("d", roundedFamilyPath(routes[index])));
   }
 
-  function select(id) {
+  function select(id, moveFocus = false) {
+    const wasFocused = !focusView.hidden;
     active = id;
     const branch = overview.branches.get(id);
     const neighbors = new Set();
@@ -144,10 +173,30 @@ export function mountVarietyOverview(host, overview) {
     if (!branch) status.textContent = "点击分支，查看它的谱系连线。";
     else if (!neighbors.size) status.textContent = `${branch.name} · 暂无跨分支连线`;
     else status.textContent = `${branch.name} · ${incoming + outgoing} 条连线（${incoming} 入／${outgoing} 出）`;
-    showRoutes();
+    const focused = Boolean(branch && mobile.matches);
+    focusView.hidden = !focused;
+    stage.hidden = focused;
+    host.classList.toggle("is-focused", focused);
+    clear.textContent = focused ? "返回完整总览" : "取消高亮";
+    if (focused) {
+      focusView.innerHTML = renderFamilyFocus(overview, branch, escape);
+      status.textContent = `${incoming + outgoing} 条跨分支关系`;
+      if (moveFocus) {
+        focusView.focus({preventScroll:true});
+        host.scrollIntoView({block:"start"});
+      }
+    } else {
+      focusView.replaceChildren();
+      if (moveFocus && wasFocused) {
+        root.querySelector("h2").focus({preventScroll:true});
+        host.scrollIntoView({block:"start"});
+      }
+      showRoutes();
+    }
   }
 
   function draw() {
+    if (stage.hidden) return;
     const frame = svg.getBoundingClientRect();
     const box = element => {
       const {left,right,top,bottom,width,height} = element.getBoundingClientRect();
@@ -171,26 +220,29 @@ export function mountVarietyOverview(host, overview) {
     showRoutes();
   }
 
+  function clearSelection() {
+    const previous = buttons.get(active);
+    const wasFocused = !focusView.hidden;
+    select(undefined, true);
+    if (!wasFocused) previous?.focus({preventScroll:true});
+  }
   host.addEventListener("click", event => {
     const branch = event.target.closest("[data-branch]");
-    if (branch) select(branch.dataset.branch === active ? undefined : branch.dataset.branch);
-    if (event.target.closest("[data-clear-branch]")) {
-      const previous = buttons.get(active);
-      select();
-      previous?.focus({preventScroll:true});
-    }
+    if (branch) select(branch.dataset.branch === active ? undefined : branch.dataset.branch, true);
+    if (event.target.closest("[data-clear-branch]")) clearSelection();
   });
   host.addEventListener("keydown", event => {
-    if (event.key === "Escape" && active) {
-      const previous = buttons.get(active);
-      select();
-      previous?.focus({preventScroll:true});
-    }
+    if (event.key === "Escape" && active) clearSelection();
   });
   const resize = new ResizeObserver(draw);
   resize.observe(stage);
+  const changeLayout = () => select(active);
+  mobile.addEventListener("change", changeLayout);
   draw();
-  return () => resize.disconnect();
+  return () => {
+    resize.disconnect();
+    mobile.removeEventListener("change", changeLayout);
+  };
 }
 
 export function renderVarietyBranch(branch, tree, escape, evidence, forms) {

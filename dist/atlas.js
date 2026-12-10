@@ -467,7 +467,7 @@ async function renderVarieties(target, chosen, raw) {
       ${selectSpecies ? '<a class="button" href="#varieties">全部物种与品种</a>' : ""}</div>
     <p id="variety-count" class="note" aria-live="polite"></p><div id="variety-list" class="variety-tree"></div>`;
   const overviewHost = target.querySelector(".variety-overview");
-  if (overviewHost) unmountVarietyGraph = mountVarietyOverview(overviewHost, overview);
+  if (overviewHost) unmountVarietyGraph = mountVarietyOverview(overviewHost, overview, escape);
   const graph = $("#variety-graph");
   if (graph) import("./variety-graph.js").then(({ mountVarietyGraph }) => {
     if (location.hash !== hash || !graph.isConnected) return;
