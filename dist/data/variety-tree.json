@@ -65,7 +65,7 @@
     "wcr-kartika-1": {"form":"cultivar","group":"catimor","origin":"葡萄牙 CIFC 的东帝汶杂交种 832/1 × 卡杜拉育种材料，于 1985 年引入印度尼西亚，ICCRI 继续选育并于 1993 年发布。WCR 全球试验的抗锈描述不代表所有本地环境表现。","source":"reference-wcr-kartika-1"},
     "wcr-catisic": {"form":"line","group":"catimor","origin":"东帝汶杂交种 832/1 × 卡杜拉的卡蒂姆材料，经 PROMECAFE 与萨尔瓦多咖啡研究所（ISIC）系谱选择；WCR 记载为适应暖热地区及酸性土壤的选育品系。","source":"reference-wcr-catisic"},
     "wcr-oro-azteca": {"form":"cultivar","group":"catimor","origin":"东帝汶杂交种 832/1 × 卡杜拉的卡蒂姆材料，经墨西哥 INIFAP 系谱选择，1995 年发布用于墨西哥生产。","source":"reference-wcr-oro-azteca"},
-    "wcr-casiopea": {"form":"f1","group":"non-introgressed-f1","origin":"卡杜拉 × CATIE 收藏的埃塞俄比亚地方种质 ET41 的一代杂交；WCR 将其列为无渗入标记的 F1。亲本身份按该目录记录。","source":"reference-wcr-casiopea"},
+    "wcr-casiopea": {"form":"f1","group":"non-introgressed-f1","origin":"卡杜拉 × CATIE 收藏的埃塞俄比亚地方种质 ET41 的一代杂交；WCR 将其列为无渗入标记的 F1。与 H3 共用卡杜拉亲本，但另一亲本不同：Casiopea 为 ET41，H3 为 E531。两者都属于非渗入型 F1，WCR 的叶锈评价均为低抗或易感。","source":"reference-wcr-casiopea"},
     "wcr-esperanza": {"form":"f1","group":"introgressed-f1","origin":"T5296 × CATIE 收藏的埃塞俄比亚地方种质 ET25 的一代杂交；WCR 将其列为渗入背景 F1。WCR 记载其为中美洲研究机构合作选育。","source":"reference-wcr-esperanza"},
     "wcr-ipr-107": {"form":"line","group":"sarchimor","origin":"巴西巴拉那州选育，亲本为 IAPAR 59 × Mundo Novo；育种项目自 1982 年开展，2010 年发布。WCR 记载该系在国际多点试验中表现出高叶锈抗性，田间表现会受锈菌群及环境影响。","source":"reference-wcr-ipr-107"},
     "wcr-limani": {"form":"cultivar","group":"sarchimor","origin":"东帝汶杂交种 832/2 × Villa Sarchi 后代，经波多黎各农业试验站系谱选择，1994 年发布。WCR 提醒原始发布材料的遗传可追溯性有限，现以 Limani 名称流通的植株未必与原始参考材料一致。","source":"reference-wcr-limani"},
