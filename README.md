@@ -1,6 +1,18 @@
-# 世界咖啡档案
+# 世界咖啡档案 · World Coffee Atlas
 
-这是静态 Sites 项目。产区地图按世界、大洲、国家与地区、产区和局部视窗浏览。点选产区或将地图放大并对准产区参考点，会打开三维地形。
+一部中文优先的交互式咖啡风土百科。沿世界地图进入具体产区，看山地地形、品种谱系和鲜果到生豆的处理工序。
+
+**[在线体验](https://world-coffee-terroir-atlas.resoluteigloo16.chatgpt.site/)** · [三维地形](https://world-coffee-terroir-atlas.resoluteigloo16.chatgpt.site/#map/region/haraz) · [品种树](https://world-coffee-terroir-atlas.resoluteigloo16.chatgpt.site/#varieties) · [处理法](https://world-coffee-terroir-atlas.resoluteigloo16.chatgpt.site/#process)
+
+[![也门哈拉兹山间的农业梯田](dist/photos/haraz.webp)](https://world-coffee-terroir-atlas.resoluteigloo16.chatgpt.site/#map/region/haraz)
+
+<sub>也门哈拉兹 · [Rod Waddington / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Haraz_Mountains,_Yemen_(12633745063).jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · 图像已缩放并转换为 WebP。</sub>
+
+- **看产地**：从全球地图放大到具体产区，旋转三维地形，查阅海拔、土壤和采收档案。
+- **追谱系**：点选品种分支，查看有来源的连线。手机端可把相关分支集中到一屏查看。
+- **查处理法**：搜索水洗、日晒、蜜处理及其变体，按步骤阅读工序，并对照庄园或研究案例。
+
+现有地图记录涉及 87 个国家和地区，含具名产区及种植分布估计。档案收录 100 项处理法。品种、产区和处理法都可用全站搜索按中文名、原名或别名查找。
 
 ## 本地查看
 
