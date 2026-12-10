@@ -209,7 +209,8 @@
     {"from":["naryelis","et26"],"to":"wcr-nayarita","type":"cross","source":"reference-wcr-nayarita"},
     {"from":["jackson"],"to":"wcr-jackson-2-1257","type":"selection","source":"reference-wcr-jackson-2-1257"},
     {"from":["robusta-1675","encapa-03"],"to":"wcr-brs-1216","type":"cross","source":"reference-wcr-brs-1216"},
-    {"from":["robusta-640","encapa-03"],"to":"wcr-brs-2314","type":"cross","source":"reference-wcr-brs-2314"}
+    {"from":["robusta-640","encapa-03"],"to":"wcr-brs-2314","type":"cross","source":"reference-wcr-brs-2314"},
+    {"from":["typica"],"to":"wcr-bpl10","type":"selection","source":"reference-wcr-bpl10"}
   ],
   "compare": [
     {"name":"萨奇姆选系：帕拉伊内马与 Marsellesa","ids":["wcr-parainema","wcr-marsellesa"]},
