@@ -1,6 +1,6 @@
 import { worldMap } from "./geography.js";
 import { terrainView } from "./terrain.js";
-import { buildVarietyOverview, renderVarietyOverview, renderVarietyBranch } from "./variety-overview.js";
+import { buildVarietyOverview, renderVarietyOverview, mountVarietyOverview, renderVarietyBranch } from "./variety-overview.js";
 import { landArea, matchesKind, produced, readCatalog, species } from "./catalog.js";
 
 const $ = selector => document.querySelector(selector);
@@ -466,6 +466,8 @@ async function renderVarieties(target, chosen, raw) {
       ${Object.entries(varietyForms).map(([id,name]) => `<option value="${id}">${name}</option>`).join("")}</select>
       ${selectSpecies ? '<a class="button" href="#varieties">全部物种与品种</a>' : ""}</div>
     <p id="variety-count" class="note" aria-live="polite"></p><div id="variety-list" class="variety-tree"></div>`;
+  const overviewHost = target.querySelector(".variety-overview");
+  if (overviewHost) unmountVarietyGraph = mountVarietyOverview(overviewHost, overview);
   const graph = $("#variety-graph");
   if (graph) import("./variety-graph.js").then(({ mountVarietyGraph }) => {
     if (location.hash !== hash || !graph.isConnected) return;

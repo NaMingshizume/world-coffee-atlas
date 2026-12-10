@@ -43,48 +43,162 @@ export function buildVarietyOverview(tree, species) {
 }
 
 export function renderVarietyOverview(overview, tree, escape, evidence) {
-  const { taxa, branches, crossings } = overview;
-  const targets = new Map();
-  for (const crossing of crossings) {
-    if (!targets.has(crossing.to)) targets.set(crossing.to, []);
-    targets.get(crossing.to).push(crossing);
-  }
-  const routeGroups = [...targets].sort((a,b) => b[1].length - a[1].length);
+  const { taxa, crossings } = overview;
+  const speciesOrder = [...taxa.filter(taxon => taxon.id !== "robusta"), ...taxa.filter(taxon => taxon.id === "robusta")];
+  const renderSpecies = taxon => `<a class="family-species" data-taxon="${escape(taxon.id)}" href="${speciesPath(taxon.id)}">
+    <strong>${escape(taxon.name)}</strong><i lang="la">${escape(taxon.latin)}</i>
+  </a>`;
   return `<section class="variety-overview" aria-label="品种树总览">
-    <div class="variety-root">
-      <div><h2>咖啡属</h2><i lang="la">Coffea</i></div>
-      <p>${taxa.length} 个物种 <span>·</span> ${tree.records.length} 项材料 <span>·</span> ${tree.links.length} 组谱系记录</p>
+    <div class="family-toolbar">
+      <div class="family-key"><span><i></i>分类归属</span><span><i class="dashed"></i>跨分支谱系 · ${crossings.length} 条</span></div>
+      <div class="family-selection">
+        <p id="family-status" aria-live="polite">点击分支，查看它的谱系连线。</p>
+        <a class="button primary" data-open-branch hidden>查看分支谱系</a>
+        <button class="button" type="button" data-clear-branch hidden>取消高亮</button>
+      </div>
     </div>
-    <div class="variety-overview-body">
-    <div class="variety-classification">
-    <div class="variety-species-grid">${taxa.map(taxon => `<section class="variety-taxon${taxon.branches.length ? " has-branches" : ""}">
-      <header><h3><a href="${speciesPath(taxon.id)}">${escape(taxon.name)}</a></h3><i lang="la">${escape(taxon.latin)}</i></header>
-      ${taxon.branches.length ? `<ul class="variety-branches">${taxon.branches.map(branch => `<li><a href="${branchPath(branch.id)}">
-        <span><strong>${escape(branch.name)}</strong><small lang="en">${escape(branch.en)}</small></span><span class="branch-count" aria-label="${branch.records.length} 项材料">${branch.records.length}</span>
-      </a></li>`).join("")}</ul>` : `<a class="variety-taxon-link" href="${speciesPath(taxon.id)}">查看物种档案</a>`}
-    </section>`).join("")}</div>
+    <div class="family-stage">
+      <svg class="family-connections" aria-hidden="true">
+        <defs>
+          <marker id="family-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#72897e"/></marker>
+          <marker id="family-arrow-active" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a24d2c"/></marker>
+        </defs>
+        <g class="family-taxonomy"></g><g class="family-lineage"></g>
+      </svg>
+      <div class="variety-root">
+        <div><h2>咖啡属</h2><i lang="la">Coffea</i></div>
+        <p>${taxa.length} 个物种 <span>·</span> ${tree.records.length} 项材料 <span>·</span> ${tree.links.length} 组谱系记录</p>
+      </div>
+      <div class="family-species-row">${speciesOrder.map(renderSpecies).join("")}</div>
+      <div class="family-branches">${taxa.filter(taxon => taxon.branches.length).map(taxon => `<ul aria-label="${escape(taxon.name)}分支" data-species="${escape(taxon.id)}">
+        ${taxon.branches.map(branch => `<li><button class="family-branch" type="button" data-branch="${escape(branch.id)}" aria-pressed="false">
+          <span><strong>${escape(branch.name)}</strong><small lang="en">${escape(branch.en)}</small></span><span class="branch-count" aria-label="${branch.records.length} 项材料">${branch.records.length}</span>
+        </button></li>`).join("")}
+      </ul>`).join("")}</div>
+    </div>
     <div class="variety-species-lineage">
       <p><a href="#varieties/robusta">罗布斯塔</a> ＋ <a href="#varieties/eugenioides">尤金尼奥伊德斯咖啡</a> <span aria-label="为祖先物种">→</span> <a href="#varieties/arabica">阿拉比卡</a></p>
       ${evidence(["arabica-genome"], "物种祖源")}
     </div>
-    </div>
-    <section class="variety-crossings">
-      <h2>跨分支谱系</h2>
-      <p class="note">按目标分支汇总。数字为双方涉及的谱系记录数。</p>
-      <ul class="cross-targets">${routeGroups.map(([target, sources]) => `<li>
-        <a class="cross-target" href="${branchPath(target)}">${escape(branches.get(target).name)}</a>
-        <div class="cross-sources">
-          <span class="cross-direction">来源</span>
-          ${sources.map(({from,links}) => {
-            const types = [...new Set(links.map(link => relationLabels[link.type]))].join("／");
-            const label = escape(branches.get(from).name);
-            return `<a href="${branchPath(from)}" aria-label="${label}，${links.length} 组，${types}" title="${types}">${label}<small>${links.length}</small></a>`;
-          }).join("")}
-        </div>
-      </li>`).join("")}</ul>
-    </section>
-    </div>
   </section>`;
+}
+
+export function mountVarietyOverview(host, overview) {
+  const stage = host.querySelector(".family-stage");
+  const svg = stage.querySelector("svg");
+  const root = stage.querySelector(".variety-root");
+  const taxLayer = svg.querySelector(".family-taxonomy");
+  const lineage = svg.querySelector(".family-lineage");
+  const taxa = [...stage.querySelectorAll("[data-taxon]")];
+  const buttons = new Map([...stage.querySelectorAll("[data-branch]")].map(node => [node.dataset.branch, node]));
+  const status = host.querySelector("#family-status");
+  const open = host.querySelector("[data-open-branch]");
+  const clear = host.querySelector("[data-clear-branch]");
+  const paths = overview.crossings.map(({from,to}) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    node.dataset.from = from;
+    node.dataset.to = to;
+    lineage.append(node);
+    return node;
+  });
+  const ports = new Map([...buttons.keys()].map(id => [id, []]));
+  for (const path of paths) {
+    ports.get(path.dataset.from).push(path);
+    ports.get(path.dataset.to).push(path);
+  }
+  const portOffset = (id,path) => {
+    const incident = ports.get(id);
+    return (incident.indexOf(path) - (incident.length - 1) / 2) * Math.min(7, 31 / incident.length);
+  };
+
+  let active;
+  function select(id) {
+    active = id;
+    const branch = overview.branches.get(id);
+    const neighbors = new Set();
+    let incoming = 0, outgoing = 0;
+    for (const path of paths) {
+      const { from, to } = path.dataset;
+      const related = from === id || to === id;
+      path.classList.toggle("is-related", related);
+      if (related) {
+        lineage.append(path); // Paint selected lines above the rest.
+        neighbors.add(from === id ? to : from);
+        if (from === id) outgoing++;
+        else incoming++;
+      }
+    }
+    for (const [key, button] of buttons) {
+      button.setAttribute("aria-pressed", String(key === id));
+      button.classList.toggle("is-neighbor", neighbors.has(key));
+    }
+    stage.classList.toggle("has-selection", Boolean(branch));
+    clear.hidden = open.hidden = !branch;
+    if (branch) open.href = branchPath(branch.id);
+    else open.removeAttribute("href");
+    if (!branch) status.textContent = "点击分支，查看它的谱系连线。";
+    else if (!neighbors.size) status.textContent = `${branch.name} · 暂无跨分支连线`;
+    else status.textContent = `${branch.name} · ${incoming + outgoing} 条连线（${incoming} 入／${outgoing} 出）`;
+  }
+
+  function draw() {
+    const frame = svg.getBoundingClientRect();
+    const box = element => {
+      const {left,right,top,bottom,width,height} = element.getBoundingClientRect();
+      return { left:left-frame.left, right:right-frame.left, top:top-frame.top, bottom:bottom-frame.top,
+        x:left-frame.left+width/2, y:top-frame.top+height/2 };
+    };
+    svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
+    const main = box(root);
+    const speciesBoxes = new Map(taxa.map(element => [element.dataset.taxon, box(element)]));
+    const branchBoxes = new Map([...buttons].map(([id,node]) => [id, box(node)]));
+    const stemY = main.bottom + 11;
+    const taxPaths = [...speciesBoxes.values()].map(item => `M${main.x},${main.bottom} V${stemY} H${item.x} V${item.top}`);
+    for (const [id, item] of branchBoxes) {
+      const taxon = speciesBoxes.get(overview.branches.get(id).species);
+      const busY = taxon.bottom + 12, spine = item.left - 10;
+      taxPaths.push(`M${taxon.x},${taxon.bottom} V${busY} H${spine} V${item.y} H${item.left}`);
+    }
+    taxLayer.innerHTML = taxPaths.map(d => `<path d="${d}"/>`).join("");
+    for (const path of paths) {
+      const a = branchBoxes.get(path.dataset.from), b = branchBoxes.get(path.dataset.to);
+      const y1 = a.y + portOffset(path.dataset.from, path);
+      const y2 = b.y + portOffset(path.dataset.to, path);
+      const sameColumn = Math.abs(a.x - b.x) < 12;
+      if (sameColumn) {
+        const elbow = Math.max(a.right, b.right) + 10 + Math.min(12, Math.abs(y2-y1) / 18);
+        path.setAttribute("d", `M${a.right},${y1} C${elbow},${y1} ${elbow},${y2} ${b.right+2},${y2}`);
+      } else {
+        const forward = b.x > a.x;
+        const x1 = forward ? a.right : a.left;
+        const x2 = forward ? b.left - 2 : b.right + 2;
+        const span = Math.max(12, Math.abs(x2 - x1) * .43);
+        const turn = forward ? span : -span;
+        path.setAttribute("d", `M${x1},${y1} C${x1+turn},${y1} ${x2-turn},${y2} ${x2},${y2}`);
+      }
+    }
+  }
+
+  host.addEventListener("click", event => {
+    const branch = event.target.closest("[data-branch]");
+    if (branch) select(branch.dataset.branch === active ? undefined : branch.dataset.branch);
+    if (event.target.closest("[data-clear-branch]")) {
+      const previous = buttons.get(active);
+      select();
+      previous?.focus({preventScroll:true});
+    }
+  });
+  host.addEventListener("keydown", event => {
+    if (event.key === "Escape" && active) {
+      const previous = buttons.get(active);
+      select();
+      previous?.focus({preventScroll:true});
+    }
+  });
+  const resize = new ResizeObserver(draw);
+  resize.observe(stage);
+  draw();
+  return () => resize.disconnect();
 }
 
 export function renderVarietyBranch(branch, tree, escape, evidence, forms) {
