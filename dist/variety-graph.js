@@ -1,3 +1,5 @@
+import { varietyBranchId } from "./variety-overview.js";
+
 const tileWidth = 188;
 const tileHeight = 62;
 const rowGap = 79;
@@ -182,7 +184,7 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
       ${mode === "pedigree" ? `<div class="graph-relations"><h3>已知关系</h3>${directChildren.length > 3 ? `<p class="graph-overflow">图中展示部分关系，下方列出全部 ${directChildren.length} 条相关关系。</p>` : ""}${incoming.map(link => relationCard(link, "来源")).join("")}${outgoing.map(link => relationCard(link, "后代")).join("")}${!incoming.length && !outgoing.length ? '<p class="graph-empty">暂无可确认的关系。没有连线不代表没有亲缘关系。</p>' : ""}</div>` : ""}
       <div class="graph-actions">
         ${mode === "taxonomy" && id !== "coffee" ? '<button type="button" class="button" data-root>返回物种总览</button>' : ""}
-        ${tree.index.has(id) ? `<a class="button" href="#varieties/${esc(id)}">品种档案 ↗</a>` : ""}
+        ${tree.index.has(id) ? `<a class="button" href="#varieties/${esc(id)}">品种档案 ↗</a><a class="button" href="#varieties/branch/${encodeURIComponent(varietyBranchId(current))}">所属分支</a>` : ""}
         ${mode === "taxonomy" && connected.has(id) ? '<button type="button" class="button" data-show-pedigree>查看育种关系</button>' : ""}
       </div>
       ${current.description || current.origin ? (mode === "pedigree"

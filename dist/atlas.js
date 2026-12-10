@@ -1,5 +1,6 @@
 import { worldMap } from "./geography.js";
 import { terrainView } from "./terrain.js";
+import { buildVarietyOverview, renderVarietyOverview, renderVarietyBranch } from "./variety-overview.js";
 import { landArea, matchesKind, produced, readCatalog, species } from "./catalog.js";
 
 const $ = selector => document.querySelector(selector);
@@ -412,7 +413,7 @@ function varietyTrait(record, field) {
 
 async function renderVarieties(target, chosen, raw) {
   const hash = location.hash;
-  const intro = heading("咖啡品种树", "选择一个品种，沿连线查看已知来源与后代。也可以从物种进入遗传群。");
+  const intro = heading("咖啡品种树", "从物种和遗传分支看全局，沿已知谱系追查亲本、后代与选育关系。");
   target.innerHTML = intro + '<p class="note" role="status">正在读取品种树…</p>';
   let tree;
   try { tree = await getVarietyArchive(); } catch {
@@ -432,13 +433,29 @@ async function renderVarieties(target, chosen, raw) {
     renderVarietyDossier(target, tree, selected);
     return;
   }
+  const overview = buildVarietyOverview(tree, species);
+  if (chosen === "branch") {
+    const branch = overview.branches.get(raw);
+    if (!branch) {
+      target.innerHTML = intro + '<p class="note">未找到该分支。</p><a class="button" href="#varieties">返回总览</a>';
+      return;
+    }
+    const taxon = species.find(item => item.id === branch.species);
+    target.innerHTML = `<nav class="variety-breadcrumb" aria-label="品种树层级"><a href="#varieties">品种树总览</a><span aria-hidden="true">/</span><a href="#varieties/${taxon.id}">${escape(taxon.name)}</a></nav>`
+      + heading(escape(branch.name), escape(branch.description))
+      + renderVarietyBranch(branch, tree, escape, evidence, varietyForms);
+    return;
+  }
   const selectSpecies = species.find(item => item.id === chosen);
   const typeNames = selectSpecies ? [selectSpecies] : species;
   const groupTitle = id => tree.groups[id]?.name || "遗传群待考证";
   const compareLinks = tree.compare.map(({name,ids}) => `<a class="chip" href="${varietyComparePath(ids)}">${escape(name)} ↗</a>`).join("");
-  target.innerHTML = (selectSpecies ? heading(`${selectSpecies.name} <i>${selectSpecies.latin}</i>`, selectSpecies.text) : intro) +
-    `<section class="variety-graph" id="variety-graph" aria-label="咖啡品种交互图谱"><p class="note" role="status">正在加载图谱…</p></section>
-    <details class="variety-presets"><summary>容易混淆的品种对照</summary><div class="citations">${compareLinks}</div></details>
+  const showGraph = selectSpecies || (chosen === "graph" && tree.index.has(raw));
+  const graphMarkup = '<section class="variety-graph" id="variety-graph" aria-label="咖啡品种交互图谱"><p class="note" role="status">正在加载图谱…</p></section>';
+  target.innerHTML = (showGraph ? '<nav class="variety-breadcrumb" aria-label="品种树层级"><a href="#varieties">品种树总览</a></nav>' : "")
+    + (selectSpecies ? heading(`${selectSpecies.name} <i>${selectSpecies.latin}</i>`, selectSpecies.text) : intro)
+    + (showGraph ? graphMarkup : renderVarietyOverview(overview, tree, escape, evidence))
+    + `<details class="variety-presets"><summary>容易混淆的品种对照</summary><div class="citations">${compareLinks}</div></details>
     ${selectSpecies?.id === "arabica" ? `<article class="card"><h2>祖先物种</h2><p>
       <a class="chip" href="#varieties/robusta">C. canephora · 罗布斯塔</a>
       <a class="chip" href="#varieties/eugenioides">C. eugenioides · 尤金尼奥伊德斯咖啡</a></p>${evidence(["arabica-genome"])}</article>` : ""}
@@ -450,7 +467,7 @@ async function renderVarieties(target, chosen, raw) {
       ${selectSpecies ? '<a class="button" href="#varieties">全部物种与品种</a>' : ""}</div>
     <p id="variety-count" class="note" aria-live="polite"></p><div id="variety-list" class="variety-tree"></div>`;
   const graph = $("#variety-graph");
-  import("./variety-graph.js").then(({ mountVarietyGraph }) => {
+  if (graph) import("./variety-graph.js").then(({ mountVarietyGraph }) => {
     if (location.hash !== hash || !graph.isConnected) return;
     unmountVarietyGraph = mountVarietyGraph(graph, tree, species, chosen === "graph" && tree.index.has(raw) ? raw : (selectSpecies?.id || null), {
       escape, evidence, forms:varietyForms,
@@ -881,7 +898,7 @@ function route() {
     const renderer = { varieties: renderVarieties, process: renderProcess, calendar: renderCalendar, compare: renderCompare, sources: renderSources };
     renderer[page](target, type, raw);
   }
-  if (oldPage && (oldPage !== (isMap ? "map" : page) || window.scrollY > $("#stage").offsetTop)) window.scrollTo(0, 0);
+  if (oldPage && (page === "varieties" || oldPage !== (isMap ? "map" : page) || window.scrollY > $("#stage").offsetTop)) window.scrollTo(0, 0);
   oldPage = isMap ? "map" : page;
 }
 

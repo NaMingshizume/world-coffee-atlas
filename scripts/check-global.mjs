@@ -4,6 +4,7 @@ import { matchesKind, readCatalog, species } from "../dist/catalog.js";
 
 import { matchArchiveSearch, searchRecords } from "../dist/global-search.js";
 import { varietyGraphLayout } from "../dist/variety-graph.js";
+import { buildVarietyOverview, varietyBranchId } from "../dist/variety-overview.js";
 
 const dist = new URL("../dist/", import.meta.url);
 const read = p => JSON.parse(readFileSync(new URL(p, dist), "utf8"));
@@ -153,6 +154,21 @@ assert.ok(find("Descamex", "source").some(record => record.href === "#sources/de
 assert.deepEqual(find("   "), []);
 assert.deepEqual(find("没有这个处理法12345"), []);
 assert.deepEqual(find("MountainWater", "place"), []);
+const familyOverview = buildVarietyOverview(graphTree, species);
+assert.deepEqual(familyOverview.taxa.map(taxon => taxon.id), species.map(taxon => taxon.id));
+assert.deepEqual([...familyOverview.branches.values()].flatMap(branch => branch.records.map(record => record.id)).sort(),
+  [...treeRecords.keys()].sort(), "The overview places every record in exactly one branch");
+for (const [id, branch] of familyOverview.branches) {
+  const relevant = graphTree.links.filter(link =>
+    [link.to, ...link.from].some(recordId => varietyBranchId(graphTree.index.get(recordId)) === id));
+  assert.deepEqual([...branch.relations], relevant, "Branch displays every relevant documented relationship");
+}
+for (const link of graphTree.links) {
+  const target = varietyBranchId(graphTree.index.get(link.to));
+  const sources = [...new Set(link.from.map(id => varietyBranchId(graphTree.index.get(id))))].filter(id => id !== target);
+  assert.deepEqual(familyOverview.crossings.filter(pair => pair.links.includes(link)).map(pair => [pair.from,pair.to]).sort(),
+    sources.map(id => [id,target]).sort(), "Cross-branch paths match the source relationship");
+}
 const overview = varietyGraphLayout(graphTree, species, "coffee", "taxonomy");
 assert.equal(overview.links.length, species.length);
 assert.ok(overview.links.every(link => link.type === "taxonomy" && link.from === "coffee" && !link.source));

@@ -728,3 +728,94 @@ tbody th[scope=row] { font-weight:650; }
   .graph-search { flex-basis:100%; }
   .mast-search { font-size:12px; }
 }
+
+/* Browse the archive from species to branches and individual pedigrees. */
+.variety-overview {
+  border:1px solid var(--line); border-radius:var(--edge); background:var(--light);
+  padding:clamp(14px,2.2vw,29px); box-shadow:var(--panel-shadow);
+}
+.variety-root {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:10px 24px; padding:16px 21px; border-radius:12px; background:#1f4638; color:#fbf5e8;
+}
+.variety-root > div { display:flex; align-items:baseline; gap:11px; }
+.variety-root h2 { font:700 29px/1.2 var(--serif); }
+.variety-root i,.variety-root p { color:#e4e9dc; }
+.variety-root p { font-size:14px; }
+.variety-root p span { color:#ecc79e; margin-inline:3px; }
+.variety-species-grid {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px;
+  position:relative; margin-top:17px;
+}
+.variety-species-grid::before {
+  content:""; position:absolute; left:50%; top:-17px; width:1px; height:17px; background:#9db6a4;
+}
+.variety-taxon { grid-column:span 2; border:1px solid #d6e1d5; border-radius:13px; overflow:hidden; min-width:0; }
+.variety-taxon.has-branches { grid-column:span 3; }
+.variety-taxon header { padding:10px 13px; background:#edf3e9; }
+.variety-taxon h3 { font:700 22px/1.25 var(--serif); overflow-wrap:anywhere; }
+.variety-taxon h3 a:hover,.variety-taxon-link:hover { color:var(--accent); text-decoration:underline; }
+.variety-taxon i { display:block; font-size:13px; color:var(--muted); }
+.variety-taxon-link { display:inline-block; padding:8px 13px; color:var(--fern); font-size:14px; }
+.variety-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; list-style:none; margin:0; padding:8px; }
+.variety-branches a {
+  display:flex; align-items:center; justify-content:space-between; gap:7px; height:100%;
+  border:1px solid #e1e8dc; border-radius:9px; background:#fbfcf8; padding:7px 9px;
+}
+.variety-branches a:hover,.branch-members a:hover { background:#e9f1e5; border-color:#a6bba8; }
+.variety-branches strong,.variety-branches small { display:block; line-height:1.35; overflow-wrap:anywhere; }
+.variety-branches strong { font-size:14px; }
+.variety-branches small { font-size:12px; color:var(--muted); margin-top:2px; }
+.branch-count { font:600 12px var(--mono); flex:none; padding:3px 6px; background:#e8efe2; color:#30523e; border-radius:6px; }
+.variety-species-lineage {
+  display:flex; align-items:center; flex-wrap:wrap; gap:3px 12px;
+  margin-top:12px; padding:9px 13px; border-radius:9px; background:#f7f1e7; color:#584331; font-size:14px;
+}
+.variety-species-lineage a { text-decoration:underline; text-underline-offset:3px; }
+.variety-species-lineage .citations { margin-top:0; align-items:center; }
+.variety-crossings h2,.branch-pane h2 { font:700 23px/1.25 var(--serif); }
+.variety-crossings .note,.branch-pane .note { margin-block:4px 11px; }
+.variety-crossings .cross-targets { display:grid; gap:0; list-style:none; padding:0; margin:0; }
+.variety-crossings li a:hover { text-decoration:underline; text-underline-offset:3px; }
+.cross-direction { color:var(--accent); }
+.variety-breadcrumb { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:19px; color:var(--fern); font-size:14px; }
+.variety-breadcrumb a { text-decoration:underline; text-underline-offset:3px; }
+.variety-breadcrumb + .section-head { padding-top:15px; }
+.branch-grid { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:18px; }
+.branch-pane { min-width:0; }
+.branch-pane .lineage-path { flex-wrap:wrap; }
+.branch-plus { align-self:center; color:var(--muted); font-size:13px; }
+.branch-members { display:grid; gap:6px; list-style:none; margin:0; padding:0; }
+.branch-members a {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 6px;
+  padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--light);
+}
+.branch-members small { grid-column:1; color:var(--muted); overflow-wrap:anywhere; }
+.branch-members a > span { grid-row:1; grid-column:2; color:var(--muted); font-size:12px; }
+
+@media (max-width:760px) {
+  .variety-species-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .variety-taxon { grid-column:span 1; }
+  .variety-taxon.has-branches { grid-column:1/-1; }
+  .variety-taxon h3 { font-size:19px; }
+  .variety-root { padding:11px 12px; gap:4px; }
+  .variety-root h2 { font-size:24px; }
+  .variety-root p { font-size:13px; }
+  .branch-grid { grid-template-columns:1fr; }
+}
+
+.variety-overview-body { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:18px; margin-top:17px; }
+.variety-species-grid { margin-top:0; }
+.variety-crossings { border:1px solid #d6e1d5; border-radius:13px; margin-top:0; padding:13px; background:#f6f9f2; }
+.variety-crossings .cross-targets > li { display:block; padding:8px 0; border:0; border-top:1px solid var(--line); background:none; border-radius:0; }
+.variety-crossings .cross-target { display:inline-block; color:#294e3c; font-size:15px; font-weight:650; }
+.cross-sources { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:5px; }
+.cross-sources .cross-direction { margin-inline-end:3px; font-size:12px; }
+.variety-crossings .cross-sources a { display:inline-flex; align-items:center; gap:5px; padding:2px 6px; border:1px solid #dbe6d8; border-radius:6px; background:var(--light); font-size:12px; font-weight:500; }
+.variety-crossings .cross-sources small { color:#78523a; }
+@media (max-width:1050px) {
+  .variety-overview-body { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:12px; }
+}
+@media (max-width:850px) {
+  .variety-overview-body { grid-template-columns:1fr; }
+}
