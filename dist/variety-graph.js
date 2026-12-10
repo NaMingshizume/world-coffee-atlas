@@ -70,7 +70,6 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
   const connected = new Set(tree.links.flatMap(link => [...link.from, link.to]));
   const esc = render.escape;
   host.innerHTML = `<div class="graph-header">
-    <div class="graph-heading"><span class="graph-kicker">COFFEE FAMILY TREE</span><strong>探索咖啡品种</strong><small>选择一个品种，看看它从哪里来</small></div>
     <div class="graph-tabs" aria-label="图谱视图">
       <button type="button" data-mode="pedigree">品种关系</button><button type="button" data-mode="taxonomy">物种分类</button>
     </div>
@@ -78,19 +77,18 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
     ${[...tree.records].sort((a,b) => a.en.localeCompare(b.en)).map(record =>
       `<option value="${esc(record.id)}">${esc(record.display)}${record.display !== record.en ? " · " + esc(record.en) : ""}</option>`).join("")}</select></div>
   </div>
-  <div class="graph-examples"><span>从这里开始</span><button type="button" data-example="wcr-pacamara">帕卡马拉 <small>Pacamara</small></button><button type="button" data-example="bourbon">波旁 <small>Bourbon</small></button><button type="button" data-example="typica">铁皮卡 <small>Typica</small></button><button type="button" data-example="caturra">卡杜拉 <small>Caturra</small></button></div>
+  <div class="graph-examples"><span>常见品种</span><button type="button" data-example="wcr-pacamara">帕卡马拉 <small>Pacamara</small></button><button type="button" data-example="bourbon">波旁 <small>Bourbon</small></button><button type="button" data-example="typica">铁皮卡 <small>Typica</small></button><button type="button" data-example="caturra">卡杜拉 <small>Caturra</small></button></div>
   <div class="graph-grid">
     <div class="graph-workspace">
       <div class="graph-orientation" aria-hidden="true"></div>
       <div class="graph-stage" tabindex="0" role="group" aria-label="可缩放品种图谱。方向键平移，加号或减号缩放，零键复位。">
         <div class="graph-plane"></div>
       </div>
-      <div class="graph-zoom zoom" aria-label="图谱控制">
+      <div class="graph-footer"><div class="graph-legend"></div><div class="graph-zoom zoom" aria-label="图谱控制">
         <button type="button" data-zoom="in" aria-label="放大品种图">+</button>
         <button type="button" data-zoom="out" aria-label="缩小品种图">−</button>
         <button type="button" data-zoom="reset" aria-label="重置品种图">⌖</button>
-      </div>
-      <div class="graph-footer"><div class="graph-legend"></div><span class="graph-help">拖动图谱 · 用 ＋／− 缩放</span></div>
+      </div></div>
     </div>
     <aside class="graph-inspector" aria-label="当前图谱节点"></aside>
   </div>`;
@@ -145,7 +143,7 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
       const controls = vertical ? `${x} ${middleY} ${endX} ${middleY}` : `${middleX} ${y} ${middleX} ${endY}`;
       return `<path class="graph-line ${link.type}" d="M${x} ${y} C${controls} ${endX} ${endY}" ${link.type !== "taxonomy" ? 'marker-end="url(#graph-arrow)"' : ""}/>`;
     }).join("");
-    plane.innerHTML = `<svg width="${width}" height="${height}" aria-hidden="true"><defs><marker id="graph-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#dbb27e"/></marker></defs>${lines}</svg>
+    plane.innerHTML = `<svg width="${width}" height="${height}" aria-hidden="true"><defs><marker id="graph-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#9a6040"/></marker></defs>${lines}</svg>
       ${nodes.map(node => `<button type="button" class="graph-node" data-node="${esc(node.id)}" data-form="${esc(node.form)}"
       aria-pressed="${node.id === id}" style="--x:${node.x}px;--y:${node.y}px">
        <strong>${esc(node.display || node.name)}</strong>${node.en !== (node.display || node.name) ? `<small>${esc(node.en)}</small>` : ""}
@@ -154,7 +152,7 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
     controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
     const current = entries.get(id);
     orientation.innerHTML = mode === "pedigree"
-      ? "<span>来源材料</span><span>当前品种</span><span>后代与选育</span>"
+      ? "<span>来源材料</span><span>当前品种</span><span>相关品种</span>"
       : "<span>上一级</span><span>当前分类</span><span>下一级</span>";
     host.querySelectorAll("[data-example]").forEach(button => button.setAttribute("aria-pressed", String(mode === "pedigree" && button.dataset.example === id)));
     const type = ({ genus:"咖啡属", species:"物种", group:"遗传群／育种类别" })[current.form] || render.forms[current.form];
@@ -181,13 +179,15 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
     inspector.innerHTML = `<span class="eyeline">${esc(type)}</span>
       <h2>${esc(current.display || current.name)}</h2>
       ${current.en !== (current.display || current.name) ? `<p class="graph-en">${esc(current.en)}</p>` : ""}
-      ${current.description || current.origin ? `<p>${esc(current.description || current.origin)}</p>` : ""}
       ${mode === "pedigree" ? `<div class="graph-relations"><h3>已知关系</h3>${directChildren.length > 3 ? `<p class="graph-overflow">图中展示部分关系，下方列出全部 ${directChildren.length} 条相关关系。</p>` : ""}${incoming.map(link => relationCard(link, "来源")).join("")}${outgoing.map(link => relationCard(link, "后代")).join("")}${!incoming.length && !outgoing.length ? '<p class="graph-empty">暂无可确认的关系。没有连线不代表没有亲缘关系。</p>' : ""}</div>` : ""}
       <div class="graph-actions">
         ${mode === "taxonomy" && id !== "coffee" ? '<button type="button" class="button" data-root>返回物种总览</button>' : ""}
         ${tree.index.has(id) ? `<a class="button" href="#varieties/${esc(id)}">品种档案 ↗</a>` : ""}
         ${mode === "taxonomy" && connected.has(id) ? '<button type="button" class="button" data-show-pedigree>查看育种关系</button>' : ""}
       </div>
+      ${current.description || current.origin ? (mode === "pedigree"
+        ? `<details class="graph-origin"><summary>来源与选育说明</summary><p>${esc(current.description || current.origin)}</p></details>`
+        : `<p>${esc(current.description || current.origin)}</p>`) : ""}
       ${citations}`;
     fit();
   }

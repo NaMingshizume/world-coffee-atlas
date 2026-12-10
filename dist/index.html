@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从世界地图进入咖啡产地，观察地形、植物、加工与杯中表现。">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="theme-color" content="#f7f6f1">
   <title>世界咖啡档案 · World Coffee Atlas</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./atlas.js"></script>
@@ -38,8 +38,8 @@
           <h1>从一片土地，<br><em>读懂一杯咖啡。</em></h1>
           <p>从世界地图进入咖啡产区，在三维地形、品种谱系与采后工序之间探索。</p>
           <div class="hero-actions">
-            <button type="button" class="button primary" id="open-atlas">浏览产区地图 <span aria-hidden="true">↓</span></button>
-            <a class="button" href="#varieties">打开品种树 <span aria-hidden="true">↗</span></a>
+            <button type="button" class="button primary" id="open-atlas">浏览产区地图</button>
+            <a class="button" href="#varieties">打开品种树</a>
           </div>
           <div class="coverage-summary" id="coverage-summary" aria-label="目录覆盖"></div>
         </div>
@@ -49,6 +49,7 @@
             <a href="#sources/haraz-photo" class="hero-credit">照片来源</a></figcaption>
         </figure>
       </div>
+      <header class="atlas-heading shell"><h2>世界产区地图</h2><p>从国家进入产区，查看三维地形与风土档案。</p></header>
       <div class="atlas shell">
         <section class="mapbox" aria-label="交互式咖啡地图">
           <div class="mapbar">
@@ -72,7 +73,8 @@
         <aside class="rail" id="rail" aria-label="地图索引与产区详情"></aside>
       </div>
       <div id="dossier" class="shell" hidden></div>
-      <section class="explore shell" aria-label="继续探索">
+      <section class="explore shell" aria-labelledby="explore-title">
+        <h2 id="explore-title">继续探索</h2>
         <a href="#varieties"><span>品种树</span><small>查看遗传群与育种关系</small><b aria-hidden="true">↗</b></a>
         <a href="#process"><span>处理法档案</span><small>按工序阅读采后路线</small><b aria-hidden="true">↗</b></a>
         <a href="#calendar"><span>季节日历</span><small>按月份查阅采收记录</small><b aria-hidden="true">↗</b></a>

@@ -412,7 +412,7 @@ function varietyTrait(record, field) {
 
 async function renderVarieties(target, chosen, raw) {
   const hash = location.hash;
-  const intro = heading("咖啡品种树", "Coffee Variety Tree · 从物种展开谱系，用可缩放图谱查看分类、已知亲本与选育关系。");
+  const intro = heading("咖啡品种树", "选择一个品种，沿连线查看已知来源与后代。也可以从物种进入遗传群。");
   target.innerHTML = intro + '<p class="note" role="status">正在读取品种树…</p>';
   let tree;
   try { tree = await getVarietyArchive(); } catch {
@@ -438,7 +438,7 @@ async function renderVarieties(target, chosen, raw) {
   const compareLinks = tree.compare.map(({name,ids}) => `<a class="chip" href="${varietyComparePath(ids)}">${escape(name)} ↗</a>`).join("");
   target.innerHTML = (selectSpecies ? heading(`${selectSpecies.name} <i>${selectSpecies.latin}</i>`, selectSpecies.text) : intro) +
     `<section class="variety-graph" id="variety-graph" aria-label="咖啡品种交互图谱"><p class="note" role="status">正在加载图谱…</p></section>
-    <div class="variety-presets"><h2>容易混淆的品种</h2><div class="citations">${compareLinks}</div></div>
+    <details class="variety-presets"><summary>容易混淆的品种对照</summary><div class="citations">${compareLinks}</div></details>
     ${selectSpecies?.id === "arabica" ? `<article class="card"><h2>祖先物种</h2><p>
       <a class="chip" href="#varieties/robusta">C. canephora · 罗布斯塔</a>
       <a class="chip" href="#varieties/eugenioides">C. eugenioides · 尤金尼奥伊德斯咖啡</a></p>${evidence(["arabica-genome"])}</article>` : ""}
@@ -549,6 +549,7 @@ function renderVarietyCompare(target, tree, raw) {
       ${tree.records.filter(record => !varietyCompareIds.includes(record.id)).map(record =>
         `<option value="${record.id}">${escape(record.display)}${record.display !== record.en ? ` · ${escape(record.en)}` : ""}</option>`).join("")}</select>` : ""}
     ${chosen.length > 1 ? '<button class="button" id="remove-variety" type="button">移除末列</button>' : ""}</div>
+    <p class="table-hint note">左右滑动查看其他对照项</p>
     <div class="table-wrap"><table class="comparison"><thead><tr><th scope="col">对照维度</th>
       ${chosen.map(record => `<th scope="col"><a href="${varietyLink(record.id)}">${escape(record.display)} ↗</a>
         <p class="note">${escape(record.en)}</p>${evidence(record.sources.slice(0,1))}</th>`).join("")}</tr></thead>
@@ -578,7 +579,7 @@ function getProcessDossiers() {
 }
 
 function processRouteTable() {
-  return `<details class="process-matrix" open><summary>比较基础路线 <span>Compare processing routes</span></summary>
+  return `<details class="process-matrix"><summary>比较基础路线 <span>Compare processing routes</span></summary>
     <div class="table-wrap"><table><thead><tr><th>处理路线</th><th>干燥前</th><th>干燥时的物料</th><th>除去羊皮层</th></tr></thead>
     <tbody>${processRouteRows.map(([id, ...cells]) => `<tr><th scope="row"><a href="#process/${id}">${escape(methods.get(id).name)} ↗</a></th>
       ${cells.map(cell => `<td>${escape(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${evidence(["ico-process","processing-review"])}</details>`;
@@ -598,13 +599,13 @@ function renderProcess(target, chosen, raw) {
   const hash = location.hash;
   let estates = [];
   target.innerHTML = heading("处理法档案", `Processing Atlas · ${atlas.methods.length} 个条目，按基础路线、可叠加工序和商品称谓浏览。`) +
-    processRouteTable() +
-    `<div class="cards-tools variety-toolbar"><label class="toolbar-label" for="process-query">搜索处理法</label>
-      <input id="process-query" type="search" placeholder="如厌氧日晒、Giling Basah、脱因">
-      <label class="toolbar-label" for="process-kind">类别</label><select id="process-kind"><option value="">全部类别</option>${Object.entries(processKinds).map(([id,name]) =>
-        `<option value="${id}">${name}</option>`).join("")}</select>
-      <label class="toolbar-label" for="process-group">工序</label><select id="process-group"><option value="">全部工序</option>${groups.map(group =>
-        `<option value="${group.id}">${escape(group.name)}</option>`).join("")}</select></div>
+    `<div class="cards-tools process-filters"><div class="filter-field"><label class="toolbar-label" for="process-query">搜索处理法</label>
+      <input id="process-query" type="search" placeholder="如厌氧日晒、Giling Basah、脱因"></div>
+      <div class="filter-field"><label class="toolbar-label" for="process-kind">类别</label><select id="process-kind"><option value="">全部类别</option>${Object.entries(processKinds).map(([id,name]) =>
+        `<option value="${id}">${name}</option>`).join("")}</select></div>
+      <div class="filter-field"><label class="toolbar-label" for="process-group">工序</label><select id="process-group"><option value="">全部工序</option>${groups.map(group =>
+        `<option value="${group.id}">${escape(group.name)}</option>`).join("")}</select></div></div>
+      ${processRouteTable()}
       <p id="process-count" class="note" aria-live="polite"></p><div id="process-estates"></div><div id="process-results"></div>`;
   function refresh() {
     const query = $("#process-query").value.trim();
@@ -731,6 +732,7 @@ function renderCalendar(target) {
   target.innerHTML = heading("咖啡季节日历", "月份来自有明确地域范围的报告。采收会因海拔、年份和地块而提前或推迟。") +
     `<div class="cards-tools"><label class="toolbar-label" for="calendar-stage">查看阶段</label><select id="calendar-stage">${stageSelect()}</select>
     <label class="toolbar-label" for="calendar-query">搜索产地</label><input id="calendar-query" type="search" placeholder="产区或国家"></div>
+    <p class="table-hint note">左右滑动查看其他月份</p>
     <div class="table-wrap"><table class="calendar"><thead><tr><th>地区与证据范围</th>${Array.from({length:12}, (_, index) => `<th scope="col">${index + 1}月</th>`).join("")}</tr></thead><tbody>
     ${atlas.regions.filter(region => region.kind !== "model").map(region => {
       const entries = region.calendar.filter(item => item.stage === calendarStage);
@@ -769,6 +771,7 @@ function renderCompare(target) {
       `<select class="compare-select" data-i="${i}" aria-label="产地 ${i + 1}">${options(region.id)}</select>`).join("")}
       ${chosen.length < 4 ? `<input id="compare-query" type="search" aria-label="搜索对比产地" placeholder="按名称筛选可添加产地"><select id="compare-add" aria-label="添加对比产地">${options("", "＋ 添加产地")}</select>` : ""}
       ${chosen.length > 2 ? '<button class="button" id="compare-remove" type="button">移除末列</button>' : ""}</div>
+    <p class="table-hint note">左右滑动查看其他对照项</p>
     <div class="table-wrap"><table class="comparison"><thead><tr><th scope="col">维度</th>${chosen.map(region => `<th scope="col"><a href="${regionPath(region.id)}">${escape(region.name)} ↗</a><p class="note">${escape(region.country)} · ${escape(region.admin)}</p></th>`).join("")}</tr></thead>
     <tbody>${["altitude","terrain","climate","soil","plant","process","harvest","flavor"].map(key =>
       `<tr><th scope="row">${facts[key] || "采收季节"}</th>${chosen.map(region => {
