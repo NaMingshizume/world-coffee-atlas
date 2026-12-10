@@ -452,7 +452,7 @@ async function renderVarieties(target, chosen, raw) {
   const graph = $("#variety-graph");
   import("./variety-graph.js").then(({ mountVarietyGraph }) => {
     if (location.hash !== hash || !graph.isConnected) return;
-    unmountVarietyGraph = mountVarietyGraph(graph, tree, species, chosen === "graph" && tree.index.has(raw) ? raw : null, {
+    unmountVarietyGraph = mountVarietyGraph(graph, tree, species, chosen === "graph" && tree.index.has(raw) ? raw : (selectSpecies?.id || null), {
       escape, evidence, forms:varietyForms,
     });
   }).catch(() => {

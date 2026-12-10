@@ -60,9 +60,9 @@ export function varietyGraphLayout(tree, species, focus, mode, vertical = false)
 }
 
 export function mountVarietyGraph(host, tree, species, initial, render) {
-  let mode = initial ? "pedigree" : "taxonomy";
-  let taxonomyFocus = "coffee";
-  let pedigreeFocus = initial || "wcr-pacamara";
+  let mode = species.some(item => item.id === initial) ? "taxonomy" : "pedigree";
+  let taxonomyFocus = mode === "taxonomy" ? initial : "coffee";
+  let pedigreeFocus = tree.index.has(initial) ? initial : "wcr-pacamara";
   let view = { x:0, y:0, scale:1 };
   let layout;
   let pointer;
@@ -70,15 +70,18 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
   const connected = new Set(tree.links.flatMap(link => [...link.from, link.to]));
   const esc = render.escape;
   host.innerHTML = `<div class="graph-header">
+    <div class="graph-heading"><span class="graph-kicker">COFFEE FAMILY TREE</span><strong>探索咖啡品种</strong><small>选择一个品种，看看它从哪里来</small></div>
     <div class="graph-tabs" aria-label="图谱视图">
-      <button type="button" data-mode="taxonomy">分类图</button><button type="button" data-mode="pedigree">育种关系图</button>
+      <button type="button" data-mode="pedigree">品种关系</button><button type="button" data-mode="taxonomy">物种分类</button>
     </div>
-    <div class="graph-search"><label for="graph-choice">定位材料</label><select id="graph-choice" aria-label="定位材料"><option value="">定位到品种…</option>
+    <div class="graph-search"><label for="graph-choice">查找品种</label><select id="graph-choice" aria-label="查找品种"><option value="">选择品种或材料…</option>
     ${[...tree.records].sort((a,b) => a.en.localeCompare(b.en)).map(record =>
       `<option value="${esc(record.id)}">${esc(record.display)}${record.display !== record.en ? " · " + esc(record.en) : ""}</option>`).join("")}</select></div>
   </div>
+  <div class="graph-examples"><span>从这里开始</span><button type="button" data-example="wcr-pacamara">帕卡马拉 <small>Pacamara</small></button><button type="button" data-example="bourbon">波旁 <small>Bourbon</small></button><button type="button" data-example="typica">铁皮卡 <small>Typica</small></button><button type="button" data-example="caturra">卡杜拉 <small>Caturra</small></button></div>
   <div class="graph-grid">
     <div class="graph-workspace">
+      <div class="graph-orientation" aria-hidden="true"></div>
       <div class="graph-stage" tabindex="0" role="group" aria-label="可缩放品种图谱。方向键平移，加号或减号缩放，零键复位。">
         <div class="graph-plane"></div>
       </div>
@@ -97,6 +100,7 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
   const inspector = host.querySelector(".graph-inspector");
   const select = host.querySelector("#graph-choice");
   const controls = [...host.querySelectorAll("[data-mode]")];
+  const orientation = host.querySelector(".graph-orientation");
   const focusId = () => mode === "pedigree" ? pedigreeFocus : taxonomyFocus;
   const position = () => {
     plane.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
@@ -121,7 +125,11 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
   }
   function draw() {
     const id = focusId();
-    layout = varietyGraphLayout(tree, species, id, mode, verticalView());
+    const directChildren = tree.links.filter(link => link.from.includes(id));
+    const shownChildren = directChildren.slice(0, 3);
+    const graphTree = mode === "pedigree" && directChildren.length > shownChildren.length
+      ? { ...tree, links:tree.links.filter(link => !link.from.includes(id) || shownChildren.includes(link)) } : tree;
+    layout = varietyGraphLayout(graphTree, species, id, mode, verticalView());
     const { nodes, links, entries, width, height, cardWidth, vertical } = layout;
     plane.style.setProperty("--graph-node-width", cardWidth + "px");
     const byId = new Map(nodes.map(node => [node.id, node]));
@@ -145,10 +153,27 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
     select.value = tree.index.has(id) ? id : "";
     controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
     const current = entries.get(id);
+    orientation.innerHTML = mode === "pedigree"
+      ? "<span>来源材料</span><span>当前品种</span><span>后代与选育</span>"
+      : "<span>上一级</span><span>当前分类</span><span>下一级</span>";
+    host.querySelectorAll("[data-example]").forEach(button => button.setAttribute("aria-pressed", String(mode === "pedigree" && button.dataset.example === id)));
     const type = ({ genus:"咖啡属", species:"物种", group:"遗传群／育种类别" })[current.form] || render.forms[current.form];
-    const citations = links.length && mode === "pedigree"
-      ? render.evidence([...new Set(links.map(link => link.source))]) : render.evidence(current.sources || []);
+    const allRelations = tree.links.filter(link => link.to === id || link.from.includes(id));
+    const citations = allRelations.length && mode === "pedigree"
+      ? render.evidence([...new Set(allRelations.map(link => link.source))]) : render.evidence(current.sources || []);
     const relations = [...new Set(links.map(link => link.type))];
+    const incoming = tree.links.filter(link => link.to === id);
+    const outgoing = tree.links.filter(link => link.from.includes(id));
+    const relationCard = (link, direction) => {
+      const relatives = direction === "来源" ? link.from : [link.to];
+      const otherParents = direction === "后代" ? link.from.filter(parent => parent !== id) : [];
+      const names = relatives.map(relative => {
+        const item = entries.get(relative);
+        return item ? `<button type="button" class="graph-related" data-jump="${esc(relative)}">${esc(item.display || item.name)}</button>` : "";
+      }).join('<span class="graph-join">＋</span>');
+      const partners = otherParents.map(parent => entries.get(parent)).filter(Boolean).map(item => esc(item.display || item.name)).join("、");
+      return `<div class="graph-relation"><span>${link.type === "ancestor" ? "相关材料" : direction} · ${esc(relationNames[link.type])}</span><div>${names}</div>${partners ? `<small>共同来源：${partners}</small>` : ""}</div>`;
+    };
     legend.innerHTML = mode === "taxonomy"
       ? '<span><i class="taxonomy"></i>分类归属</span>'
       : relations.length ? relations.map(type => `<span><i class="${type}"></i>${relationNames[type]}</span>`).join("")
@@ -157,6 +182,7 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
       <h2>${esc(current.display || current.name)}</h2>
       ${current.en !== (current.display || current.name) ? `<p class="graph-en">${esc(current.en)}</p>` : ""}
       ${current.description || current.origin ? `<p>${esc(current.description || current.origin)}</p>` : ""}
+      ${mode === "pedigree" ? `<div class="graph-relations"><h3>已知关系</h3>${directChildren.length > 3 ? `<p class="graph-overflow">图中展示部分关系，下方列出全部 ${directChildren.length} 条相关关系。</p>` : ""}${incoming.map(link => relationCard(link, "来源")).join("")}${outgoing.map(link => relationCard(link, "后代")).join("")}${!incoming.length && !outgoing.length ? '<p class="graph-empty">暂无可确认的关系。没有连线不代表没有亲缘关系。</p>' : ""}</div>` : ""}
       <div class="graph-actions">
         ${mode === "taxonomy" && id !== "coffee" ? '<button type="button" class="button" data-root>返回物种总览</button>' : ""}
         ${tree.index.has(id) ? `<a class="button" href="#varieties/${esc(id)}">品种档案 ↗</a>` : ""}
@@ -169,7 +195,10 @@ export function mountVarietyGraph(host, tree, species, initial, render) {
   host.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button.dataset.mode) {
+    if (button.dataset.example || button.dataset.jump) {
+      mode = "pedigree";
+      pedigreeFocus = button.dataset.example || button.dataset.jump;
+    } else if (button.dataset.mode) {
       mode = button.dataset.mode;
     } else if (button.dataset.node && !suppressClick) {
       if (mode === "pedigree") pedigreeFocus = button.dataset.node;
