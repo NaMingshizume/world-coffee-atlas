@@ -5,6 +5,7 @@ import { matchesKind, readCatalog, species } from "../dist/catalog.js";
 import { matchArchiveSearch, searchRecords } from "../dist/global-search.js";
 import { varietyGraphLayout } from "../dist/variety-graph.js";
 import { buildVarietyOverview, varietyBranchId } from "../dist/variety-overview.js";
+import { routeFamilyLinks, roundedFamilyPath } from "../dist/variety-routing.js";
 
 const dist = new URL("../dist/", import.meta.url);
 const read = p => JSON.parse(readFileSync(new URL(p, dist), "utf8"));
@@ -168,6 +169,48 @@ for (const link of graphTree.links) {
   const sources = [...new Set(link.from.map(id => varietyBranchId(graphTree.index.get(id))))].filter(id => id !== target);
   assert.deepEqual(familyOverview.crossings.filter(pair => pair.links.includes(link)).map(pair => [pair.from,pair.to]).sort(),
     sources.map(id => [id,target]).sort(), "Cross-branch paths match the source relationship");
+}
+// Check the full overview and the busiest branch at desktop and mobile spacing.
+for (const columns of [2,1]) {
+  const boxWidth = columns === 2 ? 214 : 101;
+  const colGap = 34;
+  const width = 2 * columns * (boxWidth + colGap);
+  const boxes = new Map();
+  let bottom = 0;
+  familyOverview.taxa.filter(taxon => taxon.branches.length).forEach((taxon,speciesIndex) => {
+    taxon.branches.forEach((branch,index) => {
+      const col = speciesIndex * columns + index % columns;
+      const left = col * (boxWidth + colGap) + colGap / 2;
+      const top = 140 + Math.floor(index / columns) * 82;
+      bottom = Math.max(bottom, top + 60);
+      boxes.set(branch.id, { left, right:left+boxWidth, top, bottom:top+60, y:top+30 });
+    });
+  });
+  const all = familyOverview.crossings;
+  const busiest = [...boxes.keys()].sort((a,b) =>
+    all.filter(edge => edge.from === b || edge.to === b).length - all.filter(edge => edge.from === a || edge.to === a).length)[0];
+  for (const edges of [all, all.filter(edge => edge.from === busiest || edge.to === busiest)]) {
+    const routes = routeFamilyLinks(boxes, edges, {width, height:bottom+20, top:125});
+    assert.equal(routes.length, edges.length);
+    routes.forEach((points,i) => {
+      const [x,y] = points[0], [xx,yy] = points.at(-1);
+      const source = boxes.get(edges[i].from), target = boxes.get(edges[i].to);
+      assert.ok([source.left,source.right].includes(x) && y > source.top && y < source.bottom);
+      assert.ok([target.left-2,target.right+2].includes(xx) && yy > target.top && yy < target.bottom);
+      assert.match(roundedFamilyPath(points), /^M[\d.]+,[\d.]+ /);
+      for (let j = 1; j < points.length; j++) {
+        const [startX,startY] = points[j-1], [endX,endY] = points[j];
+        const vertical = startX === endX;
+        assert.ok(vertical || startY === endY, "Connectors follow rows and columns");
+        for (const box of boxes.values()) {
+          const hits = vertical
+            ? startX > box.left && startX < box.right && Math.max(startY,endY) > box.top && Math.min(startY,endY) < box.bottom
+            : startY > box.top && startY < box.bottom && Math.max(startX,endX) > box.left && Math.min(startX,endX) < box.right;
+          assert.ok(!hits, "Cross-branch route avoids every card");
+        }
+      }
+    });
+  }
 }
 const overview = varietyGraphLayout(graphTree, species, "coffee", "taxonomy");
 assert.equal(overview.links.length, species.length);

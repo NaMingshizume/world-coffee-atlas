@@ -1,3 +1,5 @@
+import { routeFamilyLinks, roundedFamilyPath } from "./variety-routing.js";
+
 const relationLabels = {
   cross:"杂交", mutation:"自然突变", selection:"选育", ancestor:"祖代组成",
 };
@@ -44,6 +46,7 @@ export function buildVarietyOverview(tree, species) {
 
 export function renderVarietyOverview(overview, tree, escape, evidence) {
   const { taxa, crossings } = overview;
+  const longestBranch = Math.max(1, ...taxa.map(taxon => taxon.branches.length));
   const speciesOrder = [...taxa.filter(taxon => taxon.id !== "robusta"), ...taxa.filter(taxon => taxon.id === "robusta")];
   const renderSpecies = taxon => `<a class="family-species" data-taxon="${escape(taxon.id)}" href="${speciesPath(taxon.id)}">
     <strong>${escape(taxon.name)}</strong><i lang="la">${escape(taxon.latin)}</i>
@@ -70,7 +73,7 @@ export function renderVarietyOverview(overview, tree, escape, evidence) {
         <p>${taxa.length} 个物种 <span>·</span> ${tree.records.length} 项材料 <span>·</span> ${tree.links.length} 组谱系记录</p>
       </div>
       <div class="family-species-row">${speciesOrder.map(renderSpecies).join("")}</div>
-      <div class="family-branches">${taxa.filter(taxon => taxon.branches.length).map(taxon => `<ul aria-label="${escape(taxon.name)}分支" data-species="${escape(taxon.id)}">
+      <div class="family-branches" style="--family-rows:${Math.ceil(longestBranch/2)};--family-mobile-rows:${longestBranch}">${taxa.filter(taxon => taxon.branches.length).map(taxon => `<ul aria-label="${escape(taxon.name)}分支" data-species="${escape(taxon.id)}">
         ${taxon.branches.map(branch => `<li><button class="family-branch" type="button" data-branch="${escape(branch.id)}" aria-pressed="false">
           <span><strong>${escape(branch.name)}</strong><small lang="en">${escape(branch.en)}</small></span><span class="branch-count" aria-label="${branch.records.length} 项材料">${branch.records.length}</span>
         </button></li>`).join("")}
@@ -101,17 +104,19 @@ export function mountVarietyOverview(host, overview) {
     lineage.append(node);
     return node;
   });
-  const ports = new Map([...buttons.keys()].map(id => [id, []]));
-  for (const path of paths) {
-    ports.get(path.dataset.from).push(path);
-    ports.get(path.dataset.to).push(path);
-  }
-  const portOffset = (id,path) => {
-    const incident = ports.get(id);
-    return (incident.indexOf(path) - (incident.length - 1) / 2) * Math.min(7, 31 / incident.length);
-  };
-
   let active;
+  let branchBoxes, routeBounds, allRoutes;
+  function showRoutes() {
+    if (!allRoutes) return;
+    if (!active) {
+      paths.forEach((path,index) => path.setAttribute("d", allRoutes[index]));
+      return;
+    }
+    const selected = paths.filter(path => path.dataset.from === active || path.dataset.to === active);
+    const routes = routeFamilyLinks(branchBoxes, selected.map(path => path.dataset), routeBounds);
+    selected.forEach((path,index) => path.setAttribute("d", roundedFamilyPath(routes[index])));
+  }
+
   function select(id) {
     active = id;
     const branch = overview.branches.get(id);
@@ -139,6 +144,7 @@ export function mountVarietyOverview(host, overview) {
     if (!branch) status.textContent = "点击分支，查看它的谱系连线。";
     else if (!neighbors.size) status.textContent = `${branch.name} · 暂无跨分支连线`;
     else status.textContent = `${branch.name} · ${incoming + outgoing} 条连线（${incoming} 入／${outgoing} 出）`;
+    showRoutes();
   }
 
   function draw() {
@@ -151,7 +157,7 @@ export function mountVarietyOverview(host, overview) {
     svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
     const main = box(root);
     const speciesBoxes = new Map(taxa.map(element => [element.dataset.taxon, box(element)]));
-    const branchBoxes = new Map([...buttons].map(([id,node]) => [id, box(node)]));
+    branchBoxes = new Map([...buttons].map(([id,node]) => [id, box(node)]));
     const stemY = main.bottom + 11;
     const taxPaths = [...speciesBoxes.values()].map(item => `M${main.x},${main.bottom} V${stemY} H${item.x} V${item.top}`);
     for (const [id, item] of branchBoxes) {
@@ -160,23 +166,9 @@ export function mountVarietyOverview(host, overview) {
       taxPaths.push(`M${taxon.x},${taxon.bottom} V${busY} H${spine} V${item.y} H${item.left}`);
     }
     taxLayer.innerHTML = taxPaths.map(d => `<path d="${d}"/>`).join("");
-    for (const path of paths) {
-      const a = branchBoxes.get(path.dataset.from), b = branchBoxes.get(path.dataset.to);
-      const y1 = a.y + portOffset(path.dataset.from, path);
-      const y2 = b.y + portOffset(path.dataset.to, path);
-      const sameColumn = Math.abs(a.x - b.x) < 12;
-      if (sameColumn) {
-        const elbow = Math.max(a.right, b.right) + 10 + Math.min(12, Math.abs(y2-y1) / 18);
-        path.setAttribute("d", `M${a.right},${y1} C${elbow},${y1} ${elbow},${y2} ${b.right+2},${y2}`);
-      } else {
-        const forward = b.x > a.x;
-        const x1 = forward ? a.right : a.left;
-        const x2 = forward ? b.left - 2 : b.right + 2;
-        const span = Math.max(12, Math.abs(x2 - x1) * .43);
-        const turn = forward ? span : -span;
-        path.setAttribute("d", `M${x1},${y1} C${x1+turn},${y1} ${x2-turn},${y2} ${x2},${y2}`);
-      }
-    }
+    routeBounds = { width:frame.width, height:frame.height, top:Math.max(...[...speciesBoxes.values()].map(item => item.bottom)) + 4 };
+    allRoutes = routeFamilyLinks(branchBoxes, paths.map(path => path.dataset), routeBounds).map(roundedFamilyPath);
+    showRoutes();
   }
 
   host.addEventListener("click", event => {
